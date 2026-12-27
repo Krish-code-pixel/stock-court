@@ -11,24 +11,25 @@ if data.empty:
 else:
     st.metric("Last closing price", f"₹{data['Close'].iloc[-1]:,.2f}")
     st.line_chart(data["Close"])
+    
     info = yf.Ticker(symbol + ".NS").info
     pe = info.get("trailingPE")
-
-    if pe is None:
-        st.metric("P/E", "Not available")
-    else:
-        st.metric("P/E", f"{pe:.2f}")
-
     roe = info.get("returnOnEquity")
-
-    if roe is None:
-        st.metric("ROE", "Not available")
-    else:
-        st.metric("ROE", f"{roe * 100:.2f}%")
-        
     de = info.get("debtToEquity")
 
-    if de is None:
-        st.metric("Debt to equity", "Not available")
+    col1, col2, col3 = st.columns(3)
+
+    if pe is None:
+        col1.metric("P/E", "Not available")
     else:
-        st.metric("Debt to equity", f"{de / 100:.2f}")
+        col1.metric("P/E", f"{pe:.2f}")
+
+    if roe is None:
+        col2.metric("ROE", "Not available")
+    else:
+        col2.metric("ROE", f"{roe * 100:.2f}%")
+
+    if de is None:
+        col3.metric("Debt to equity", "Not available")
+    else:
+        col3.metric("Debt to equity", f"{de / 100:.2f}")
