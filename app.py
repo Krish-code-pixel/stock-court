@@ -100,3 +100,6 @@ else:
 
         st.metric("Growth the price expects, per year", f"{growth * 100:.1f}%")
         st.caption("Free cash flow growth needed for 10 years, if you want a 12% return.")
+
+st.divider()
+st.caption("For learning only, not investment advice. Data comes from Yahoo Finance and may be wrong or delayed.")
