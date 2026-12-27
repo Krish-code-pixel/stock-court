@@ -35,3 +35,7 @@ else:
         col3.metric("Debt to equity", "Not available")
     else:
         col3.metric("Debt to equity", f"{de / 100:.2f}")
+
+    col1.caption("P/E: rupees you pay for ₹1 of yearly profit.")
+    col2.caption("ROE: yearly profit made on every ₹100 of owners' money, shown as a %.")
+    col3.caption("Debt to equity: rupees borrowed for every ₹1 of owners' money.")
