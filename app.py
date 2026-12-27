@@ -2,7 +2,9 @@ import streamlit as st
 import yfinance as yf
 
 st.title("Stock Court")
-symbol = st.text_input("NSE symbol", "TCS").strip().upper()
+companies = ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM",
+             "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"]
+symbol = st.selectbox("Choose an IT company", companies)
 
 data = yf.Ticker(symbol + ".NS").history(period="1y")
 
