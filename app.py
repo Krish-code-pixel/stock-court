@@ -39,3 +39,24 @@ else:
     col1.caption("P/E: rupees you pay for ₹1 of yearly profit.")
     col2.caption("ROE: yearly profit made on every ₹100 of owners' money, shown as a %.")
     col3.caption("Debt to equity: rupees borrowed for every ₹1 of owners' money.")
+
+    st.subheader("Red flags")
+
+    flags = 0
+
+    if pe is not None and pe > 40:
+        st.warning("High P/E: the price is high compared with profit.")
+        flags = flags + 1
+
+    if roe is not None and roe < 0.15:
+        st.warning("Low ROE: less than ₹15 profit on ₹100 of owners' money.")
+        flags = flags + 1
+
+    if de is not None and de > 100:
+        st.warning("High debt: borrowed money is more than owners' money.")
+        flags = flags + 1
+
+    if pe is None or roe is None or de is None:
+        st.info("Some data is missing, so not every check was done.")
+    elif flags == 0:
+        st.success("No red flags in these three checks.")
