@@ -59,4 +59,44 @@ else:
     if pe is None or roe is None or de is None:
         st.info("Some data is missing, so not every check was done.")
     elif flags == 0:
+
         st.success("No red flags in these three checks.")
+
+    st.subheader("Reverse DCF")
+
+    market_cap = info.get("marketCap")
+    fcf = info.get("freeCashflow")
+
+
+    if info.get("financialCurrency") == "USD" and fcf is not None:
+        rate = yf.Ticker("INR=X").history(period="5d")["Close"].iloc[-1]
+        fcf = fcf * rate
+
+    if market_cap is None or fcf is None or fcf <= 0:
+        st.info("Reverse DCF cannot be calculated for this company.")
+    else:
+        st.write(f"Market cap: ₹{market_cap / 10000000:,.0f} crore")
+        st.write(f"Free cash flow: ₹{fcf / 10000000:,.0f} crore")
+
+    
+        low = -0.30
+        high = 0.50
+
+        for i in range(100):
+            growth = (low + high) / 2
+            cash = fcf
+            value = 0
+
+            for year in range(1, 11):
+                cash = cash * (1 + growth)
+                value = value + cash / 1.12 ** year
+
+            value = value + (cash * 1.05 / (0.12 - 0.05)) / 1.12 ** 10
+
+            if value > market_cap:
+                high = growth
+            else:
+                low = growth
+
+        st.metric("Growth the price expects, per year", f"{growth * 100:.1f}%")
+        st.caption("Free cash flow growth needed for 10 years, if you want a 12% return.")
