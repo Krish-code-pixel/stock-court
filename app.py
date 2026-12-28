@@ -2,7 +2,11 @@ import pandas as pd
 import streamlit as st
 import yfinance as yf
 from knowledge.financial_dictionary import find_explanation
-
+from knowledge.earnings_quality import (
+    cash_conversion,
+    accruals_ratio,
+    receivables_vs_revenue
+)
 # ---------- 1. Page setup ----------
 st.set_page_config(page_title="Aurum Ledger", layout="wide")
 
