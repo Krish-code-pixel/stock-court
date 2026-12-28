@@ -147,6 +147,35 @@ if pe is None and market_cap and financial_currency:
 # 5. NUMBER FORMATTING FUNCTIONS
 # ==========================================================
 
+# Fill remaining gaps from the yearly reports
+financial_currency = financial_currency or ("USD" if symbol == "INFY" else "INR")
+
+
+def latest(table, row):
+    try:
+        return table.loc[row].dropna().iloc[0]
+    except Exception:
+        return None
+
+
+profit = latest(income_statement, "Net Income")
+equity = latest(balance_sheet, "Stockholders Equity")
+debt = latest(balance_sheet, "Total Debt")
+
+if roe is None and profit is not None and equity is not None and equity > 0:
+    roe = profit / equity
+if de is None and debt is not None and equity is not None and equity > 0:
+    de = debt / equity * 100
+if fcf is None:
+    fcf = latest(cash_flow, "Free Cash Flow")
+
+if fcf is not None and financial_currency == "USD":
+    try:
+        fcf *= yf.Ticker("INR=X").history(period="5d")["Close"].iloc[-1]
+    except Exception:
+        fcf = None
+
+
 def format_money(value, currency="INR"):
 
     if value is None:
@@ -530,7 +559,7 @@ with valuation_tab:
             "market value or positive free cash flow is unavailable."
         )
 
-    elif not financial_currency or market_currency != financial_currency:
+    elif not financial_currency:
 
         st.warning(
             "The currency of the financial cash-flow figure "
@@ -606,7 +635,7 @@ with valuation_tab:
 
             st.metric(
                 "Free cash flow",
-                format_money(fcf, financial_currency)
+                format_money(fcf, market_currency)
             )
 
             st.caption(
