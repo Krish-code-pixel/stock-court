@@ -14,13 +14,22 @@ st.set_page_config(
     layout="wide"
 )
 
+st.html("""
+<style>
+[data-testid="stMainBlockContainer"] {
+    max-width: 1100px;
+    padding: 4rem 3rem 3rem;
+}
+h1 { letter-spacing: 0.02em; }
+h2, h3 { padding-top: 0.5rem; }
+hr { margin: 1.25rem 0; }
+[data-baseweb="tab-list"] { gap: 2.5rem; }
+</style>
+""")
+
 st.title("Stock Court")
 st.caption("Evidence before opinions.")
 
-st.write(
-    "Understand businesses through their financial numbers. "
-    "Every technical concept is explained in simple English."
-)
 
 
 # ==========================================================
@@ -161,138 +170,29 @@ def prepare_statement(statement, currency):
 
 
 def display_statement(statement, currency, title, description):
-
-    formatted, unit_label = prepare_statement(
-        statement,
-        currency
-    )
-
-    st.subheader(title)
-    st.caption(description)
-
-    if formatted is None:
-        st.warning("This financial statement is unavailable.")
+    words = {
+        "Total Revenue": "All the money that came in from selling.",
+        "Operating Income": "Money left from the main work after paying its costs.",
+        "Net Income": "Money left after paying everything. This is the profit.",
+        "Total Assets": "Everything the company has.",
+        "Total Liabilities Net Minority Interest": "Everything the company has to pay others.",
+        "Stockholders Equity": "What is left for owners after paying everyone.",
+        "Cash And Cash Equivalents": "Money ready to use right now.",
+        "Total Debt": "Money the company borrowed and must give back.",
+        "Operating Cash Flow": "Real money the daily work brought in.",
+        "Capital Expenditure": "Money spent on big things like buildings and computers. Minus means money went out.",
+        "Free Cash Flow": "Spare money left after buying the big things.",
+        "Cash Dividends Paid": "Money shared with owners. Minus means money went out.",
+    }
+    if statement is None or statement.empty:
+        st.warning("This information is unavailable.")
         return
-
-    st.caption(f"Displayed units: {unit_label}")
-
-    # Display the original financial figures.
-
-    st.dataframe(
-        formatted,
-        width="stretch",
-        height=450,
-        hide_index=True,
-        column_config={
-            "Financial item": st.column_config.TextColumn(
-                "Financial item",
-                width="large"
-            )
-        }
-    )
-
-    # ======================================================
-    # FINANCIAL DICTIONARY
-    # ======================================================
-
-    with st.expander("Understand every financial term"):
-
-        st.write(
-            "Explore the meaning, importance and technical "
-            "definition of the financial items in this statement."
-        )
-
-        search = st.text_input(
-            "Search for a financial term",
-            key=f"dictionary_search_{title}",
-            placeholder="Example: Goodwill, Revenue, Treasury Stock..."
-        )
-
-        explained_terms = []
-        unexplained_terms = []
-
-        # Match actual statement rows with our dictionary.
-
-        for item in statement.index:
-
-            term = str(item)
-
-            explanation = find_explanation(term)
-
-            if explanation is not None:
-                explained_terms.append((term, explanation))
-            else:
-                unexplained_terms.append(term)
-
-        # Filter terms using the search box.
-
-        search_text = search.strip().lower()
-
-        matching_terms = [
-            (term, explanation)
-            for term, explanation in explained_terms
-            if (
-                not search_text
-                or search_text in term.lower()
-                or search_text in explanation["simple"].lower()
-                or search_text in explanation["why"].lower()
-                or search_text in explanation["technical"].lower()
-            )
-        ]
-
-        # Display recognised financial terms.
-
-        if matching_terms:
-
-            for term, explanation in matching_terms:
-
-                with st.container(border=True):
-
-                    st.markdown(f"### {term}")
-
-                    st.markdown("**Simple meaning**")
-
-                    st.write(explanation["simple"])
-
-                    st.markdown("**Why it matters**")
-
-                    st.write(explanation["why"])
-
-                    st.markdown("**Technical definition**")
-
-                    st.write(explanation["technical"])
-
-        else:
-
-            st.info(
-                "No explained financial terms match your search."
-            )
-
-        # Display terms that still need explanations.
-
-        matching_unknown = [
-            term
-            for term in unexplained_terms
-            if not search_text or search_text in term.lower()
-        ]
-
-        if matching_unknown:
-
-            st.divider()
-
-            st.warning(
-                f"{len(matching_unknown)} source term(s) "
-                "still need explanations."
-            )
-
-            st.write(
-                "We have deliberately not invented definitions "
-                "for these accounting labels:"
-            )
-
-            for term in matching_unknown:
-                st.write(f"- {term}")
-
+    rows = [row for row in words if row in statement.index]
+    table, unit = prepare_statement(statement.loc[rows], currency)
+    st.caption(f"Amounts in {unit}")
+    st.dataframe(table, width="stretch", hide_index=True)
+    for row in rows:
+        st.markdown(f"**{row}**: {words[row]}")
 
 
 # ==========================================================
@@ -308,14 +208,38 @@ st.caption(
     f"  |  Reporting currency: {financial_currency or 'Not available'}"
 )
 
-st.success(
-    f"Latest available share-price data: {latest_date}"
-)
+st.caption(f"Latest available share-price data: {latest_date}")
 
 
 # ==========================================================
 # 7. MAIN NAVIGATION
 # ==========================================================
+
+a, b, c = st.columns(3)
+a.metric("Share price", f"₹{latest_price:,.2f}")
+b.metric("Market value", format_money(market_cap))
+c.metric("P/E ratio", "Not available" if pe is None else f"{pe:.2f}")
+
+with st.expander("Words explained"):
+    st.markdown("""
+**Share**: one tiny slice of a company.
+
+**Share price**: what one slice costs.
+
+**Market value**: what all the slices cost together.
+
+**P/E**: how many rupees you pay to own 1 rupee of yearly profit.
+
+**ROE**: how many rupees the owners' 100 rupees earns in a year.
+
+**Debt to equity**: borrowed money compared with the owners' own money.
+
+**Free cash flow**: spare money left after paying for what the company needs.
+
+**Reverse DCF**: asking how fast the company must grow to be worth today's price.
+
+**Crore**: one hundred lakh.
+""")
 
 overview_tab, health_tab, valuation_tab, statements_tab = st.tabs(
     [
@@ -335,17 +259,7 @@ with overview_tab:
 
     st.subheader("Company at a glance")
 
-    st.metric(
-        "Latest closing share price",
-        f"₹{latest_price:,.2f}"
-    )
 
-    st.caption(
-        "The latest available closing price of one share. "
-        "A share represents a small ownership piece of a company."
-    )
-
-    st.divider()
 
     st.subheader("Share price over the last year")
 
@@ -495,7 +409,6 @@ with health_tab:
                     "but the appropriate level depends on the business."
                 )
 
-    st.divider()
 
     st.subheader("Things worth investigating")
 
@@ -637,7 +550,6 @@ with valuation_tab:
             "modelled cash flows to match today's market value."
         )
 
-        st.divider()
 
         col1, col2 = st.columns(2)
 
@@ -706,7 +618,6 @@ with statements_tab:
         "where it goes and what the company owns."
     )
 
-    st.divider()
 
     with st.expander("1. Annual Income Statement"):
 
@@ -764,48 +675,6 @@ with statements_tab:
             "Cash Flow Statement",
             "Operating, investing and financing cash flows."
         )
-
-    st.divider()
-
-    with st.expander("Raw source data — technical inspection"):
-
-        st.write(
-            "These are the original source figures before display formatting."
-        )
-
-        st.caption(
-            "Use these to inspect the figures supplied by Yahoo Finance."
-        )
-
-        raw_choice = st.selectbox(
-            "Choose a statement",
-            [
-                "Income Statement",
-                "Balance Sheet",
-                "Cash Flow Statement"
-            ],
-            key="raw_statement_choice"
-        )
-
-        raw_statements = {
-            "Income Statement": income_statement,
-            "Balance Sheet": balance_sheet,
-            "Cash Flow Statement": cash_flow
-        }
-
-        raw_statement = raw_statements[raw_choice]
-
-        if raw_statement is None or raw_statement.empty:
-
-            st.warning("No raw statement data is available.")
-
-        else:
-
-            st.dataframe(
-                raw_statement,
-                width="stretch",
-                height=450
-            )
 
 
 # ==========================================================
