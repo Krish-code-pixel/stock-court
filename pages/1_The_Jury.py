@@ -2,9 +2,12 @@ import pandas as pd
 import streamlit as st
 import yfinance as yf
 
-st.set_page_config(page_title="The Jury", layout="wide")
-st.title("The Jury")
-st.caption("Famous investors' ideas, tested with numbers. No advice.")
+st.set_page_config(page_title="The Council", layout="wide")
+
+st.sidebar.page_link("app.py", label="The Dossier")
+st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
+st.title("The Council")
+st.caption("Great investing minds, one set of facts. No advice.")
 
 COMPANIES = ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM",
              "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"]
@@ -95,7 +98,7 @@ def check(x, sign, limit):
 
 
 data = {}
-with st.spinner("The jury is reading the reports..."):
+with st.spinner("The council is reading the reports..."):
     for symbol in COMPANIES:
         try:
             data[symbol] = facts(symbol)

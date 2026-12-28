@@ -9,3 +9,6 @@ font = "Jost:https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&disp
 headingFont = "Cormorant Garamond:https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap"
 baseFontSize = 17
 baseRadius = "none"
+
+[client]
+showSidebarNavigation = false

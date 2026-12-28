@@ -10,9 +10,12 @@ from knowledge.financial_dictionary import find_explanation
 # ==========================================================
 
 st.set_page_config(
-    page_title="Stock Court",
+    page_title="Aurum Ledger",
     layout="wide"
 )
+
+st.sidebar.page_link("app.py", label="The Dossier")
+st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
 
 st.html("""
 <style>
@@ -27,8 +30,8 @@ hr { margin: 1.25rem 0; }
 </style>
 """)
 
-st.title("Stock Court")
-st.caption("Evidence before opinions.")
+st.title("Aurum Ledger")
+st.caption("Where every price must prove itself.")
 
 
 
@@ -267,6 +270,7 @@ def display_statement(statement, currency, title, description):
 
 st.divider()
 
+st.caption("THE DOSSIER  |  One company, examined in full.")
 st.header(selected_company)
 
 st.caption(
@@ -750,7 +754,7 @@ with statements_tab:
 st.divider()
 
 st.caption(
-    "Stock Court is an educational financial research project. "
+    "Aurum Ledger is an educational financial research project. "
     "Data is retrieved from Yahoo Finance and may be delayed, "
     "incomplete or inaccurate. All calculations and source figures "
     "should be independently checked."
