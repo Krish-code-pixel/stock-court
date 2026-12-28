@@ -866,3 +866,43 @@ with health_tab:
             "(row 'Operating Cash Flow'). The 0.80 limit is our own screening rule. "
             "A flag means look closer, not that something is wrong."
         )
+
+
+# ==========================================================
+# 15. VALUATION RANGE
+# ==========================================================
+
+with valuation_tab:
+
+    st.subheader("Valuation range")
+    st.write("Nobody knows the one true price. So here are three, based on slower, similar and faster growth.")
+
+    history = past_growth(cash_flow, "Free Cash Flow")
+
+    if history is None or fcf is None or fcf <= 0 or not market_cap:
+        st.info("Not enough real data to build a range for this company.")
+    else:
+        base = min(max(history[0], 0.0), 0.15)
+        cards = st.columns(3)
+
+        for card, name, g in zip(
+            cards,
+            ["Slower growth", "Similar to the past", "Faster growth"],
+            [max(base - 0.03, 0.0), base, base + 0.03],
+        ):
+            cash, value = fcf, 0
+            for year in range(1, 11):
+                cash *= 1 + g
+                value += cash / 1.12 ** year
+            value += cash * 1.05 / (0.12 - 0.05) / 1.12 ** 10
+
+            with card.container(border=True):
+                st.metric(name, f"₹{latest_price * value / market_cap:,.0f}")
+                st.caption(f"Spare cash grows {g * 100:.1f}% a year for 10 years.")
+
+        st.markdown(f"**Today's share price: ₹{latest_price:,.0f}**")
+        st.caption(
+            f"Source: Yahoo Finance. Past spare cash growth was {history[0] * 100:.1f}% a year ({history[1]}); "
+            "we keep the starting figure between 0% and 15%. Our assumptions: 12% required return and "
+            "5% growth after year 10. Changing them changes the values a lot. This is not a price target or advice."
+        )
