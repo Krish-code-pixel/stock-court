@@ -755,3 +755,57 @@ st.caption(
     "incomplete or inaccurate. All calculations and source figures "
     "should be independently checked."
 )
+
+
+# ==========================================================
+# 13. EXPECTATION VS REALITY
+# ==========================================================
+
+def past_growth(table, row):
+    """Yearly growth between the oldest and newest annual report."""
+    try:
+        values = table.loc[row].dropna().sort_index()
+        first, last = values.iloc[0], values.iloc[-1]
+        years = (values.index[-1] - values.index[0]).days / 365.25
+        if years < 1.5 or first <= 0 or last <= 0:
+            return None
+        rate = (last / first) ** (1 / years) - 1
+        period = f"{values.index[0]:%b %Y} to {values.index[-1]:%b %Y}"
+        return rate, period
+    except Exception:
+        return None
+
+
+with valuation_tab:
+
+    st.subheader("Expectation vs reality")
+    st.write("What the price expects, next to what the company actually did.")
+
+    expected = globals().get("growth")
+    rows = []
+
+    if expected is not None:
+        rows.append({
+            "What": "Price expects: spare cash growth, next 10 years",
+            "Per year": f"{expected * 100:.1f}%",
+            "Source": "Our reverse DCF (Yahoo Finance data)",
+        })
+
+    for label, table, row, report in [
+        ("Actual: spare cash growth", cash_flow, "Free Cash Flow", "cash flow statement"),
+        ("Actual: sales growth", income_statement, "Total Revenue", "income statement"),
+        ("Actual: profit growth", income_statement, "Net Income", "income statement"),
+    ]:
+        result = past_growth(table, row)
+        rows.append({
+            "What": label if result is None else f"{label}, {result[1]}",
+            "Per year": "Not available" if result is None else f"{result[0] * 100:.1f}%",
+            "Source": f"Yahoo Finance annual {report}, row '{row}'",
+        })
+
+    st.dataframe(rows, hide_index=True, width="stretch")
+
+    st.caption(
+        f"Actual growth is measured in {financial_currency}. The past covers only a few years, "
+        "while the price looks 10 years ahead. Past growth does not promise future growth."
+    )
