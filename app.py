@@ -813,3 +813,56 @@ with valuation_tab:
         f"Actual growth is measured in {financial_currency}. The past covers only a few years, "
         "while the price looks 10 years ahead. Past growth does not promise future growth."
     )
+
+
+# ==========================================================
+# 14. CASH TRUTH TEST
+# ==========================================================
+
+with health_tab:
+
+    st.subheader("Cash truth test")
+    st.write("Profit is what the books say was earned. Operating cash flow is the money that actually came in from daily work.")
+
+    try:
+        pairs = pd.DataFrame({
+            "profit": income_statement.loc["Net Income"],
+            "cash": cash_flow.loc["Operating Cash Flow"],
+        }).dropna().sort_index()
+    except Exception:
+        pairs = pd.DataFrame()
+
+    if len(pairs) < 2:
+        st.info("Not enough data to run this test.")
+    else:
+        st.dataframe(
+            [{
+                "Year ending": f"{date:%b %Y}",
+                "Profit": format_money(row["profit"], financial_currency),
+                "Operating cash flow": format_money(row["cash"], financial_currency),
+                "Cash per 1 of profit": f"{row['cash'] / row['profit']:.2f}" if row["profit"] > 0 else "Loss year",
+            } for date, row in pairs.iterrows()],
+            hide_index=True,
+            width="stretch",
+        )
+
+        old, new = pairs.iloc[-2], pairs.iloc[-1]
+        total_profit = pairs["profit"].sum()
+        flagged = False
+
+        if new["profit"] > old["profit"] and new["cash"] < old["cash"]:
+            st.warning("Flag: in the latest year, profit went up but cash from daily work went down.")
+            flagged = True
+
+        if total_profit > 0 and pairs["cash"].sum() / total_profit < 0.8:
+            st.warning("Flag: across these years, less than 0.80 of cash came in for every 1 of profit.")
+            flagged = True
+
+        if not flagged:
+            st.success("Neither cash warning was triggered.")
+
+        st.caption(
+            "Source: Yahoo Finance annual income statement (row 'Net Income') and cash flow statement "
+            "(row 'Operating Cash Flow'). The 0.80 limit is our own screening rule. "
+            "A flag means look closer, not that something is wrong."
+        )
