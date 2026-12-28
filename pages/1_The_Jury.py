@@ -28,6 +28,11 @@ RULES = {
         ("PEG", "<=", 1, "The price tag is not bigger than the profit growth."),
         ("Debt to equity", "<=", 0.35, "It borrows very little."),
     ],
+    "Rakesh Jhunjhunwala: growth with quality": [
+        ("Profit growth %", ">=", 12, "Profit has been growing by at least 12 in every 100 each year."),
+        ("ROE %", ">=", 15, "Owners' money is used well."),
+        ("Debt to equity", "<=", 0.5, "It borrows little."),
+    ],
 }
 
 
@@ -69,10 +74,12 @@ def facts(symbol):
     roe = divide(profit, equity)
 
     peg = None
+    profit_growth = None
     if "Net Income" in income.index:
         years = income.loc["Net Income"].dropna()
         if len(years) >= 3 and years.iloc[0] > 0 and years.iloc[-1] > 0:
             growth = (years.iloc[0] / years.iloc[-1]) ** (1 / (len(years) - 1)) - 1
+            profit_growth = growth * 100
             if pe is not None:
                 peg = pe / (growth * 100) if growth > 0 else float("inf")
 
@@ -86,6 +93,7 @@ def facts(symbol):
         "Debt to equity": divide(get(balance, "Total Debt"), equity),
         "Spare cash (crore)": None if fcf is None else fcf * rate / 10000000,
         "PEG": peg,
+        "Profit growth %": profit_growth,
         "1-year price change %": float((prices.iloc[-1] / prices.iloc[0] - 1) * 100),
     }
 
@@ -95,6 +103,17 @@ def check(x, sign, limit):
         return "No data"
     passed = x <= limit if sign == "<=" else x >= limit if sign == ">=" else x > limit
     return "Pass" if passed else "Fail"
+
+
+DOTS = {"Pass": "●", "Fail": "○", "No data": "–"}
+
+
+def show(x, sign, limit):
+    result = check(x, sign, limit)
+    if result == "No data":
+        return "–"
+    number = "shrinking" if x == float("inf") else f"{x:,.0f}" if abs(x) >= 100 else f"{x:.2f}"
+    return ("✓  " if result == "Pass" else "✕  ") + number
 
 
 data = {}
@@ -109,13 +128,12 @@ if not data:
     st.stop()
 
 st.subheader("Scoreboard")
-st.caption("Each box shows how many rules passed.")
+st.caption("One dot per rule.  ● passed   ○ failed   – no data")
 board = []
 for symbol, f in data.items():
     row = {"Company": symbol}
     for investor, rules in RULES.items():
-        passed = sum(check(f[m], s, l) == "Pass" for m, s, l, _ in rules)
-        row[investor.split(":")[0]] = f"{passed} of {len(rules)}"
+        row[investor.split(":")[0]] = "  ".join(DOTS[check(f[m], s, l)] for m, s, l, _ in rules)
     row["1-year price change %"] = round(f["1-year price change %"], 1)
     board.append(row)
 st.dataframe(pd.DataFrame(board), hide_index=True, width="stretch")
@@ -126,9 +144,45 @@ for tab, (investor, rules) in zip(tabs, RULES.items()):
         st.subheader(investor)
         for metric, sign, limit, words in rules:
             st.markdown(f"**{metric} {sign} {limit}**: {words}")
-        table = [{"Company": s, **{m: check(f[m], sg, l) for m, sg, l, _ in rules}}
+        table = [{"Company": s, **{m: show(f[m], sg, l) for m, sg, l, _ in rules}}
                  for s, f in data.items()]
         st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
+
+st.subheader("Where they disagree")
+st.caption("Same company, same numbers, different answers. Only investors with all their data are compared.")
+differences = []
+for symbol, f in data.items():
+    scores = {}
+    for investor, rules in RULES.items():
+        results = [(m, check(f[m], s, l)) for m, s, l, _ in rules]
+        if all(r != "No data" for _, r in results):
+            fails = [m for m, r in results if r == "Fail"]
+            scores[investor.split(":")[0]] = (1 - len(fails) / len(rules), fails)
+    if len(scores) < 2:
+        continue
+    best = max(scores, key=lambda n: scores[n][0])
+    worst = min(scores, key=lambda n: scores[n][0])
+    if scores[best][0] - scores[worst][0] >= 0.5:
+        differences.append({
+            "Company": symbol,
+            "Likes it more": f"{best} ({scores[best][0]:.0%} of rules pass)",
+            "Likes it less": f"{worst} ({scores[worst][0]:.0%} of rules pass)",
+            "Why": "Fails: " + ", ".join(scores[worst][1]),
+        })
+if differences:
+    columns = st.columns(2)
+    for i, item in enumerate(differences):
+        with columns[i % 2].container(border=True):
+            st.subheader(item["Company"])
+            best = item["Likes it more"].split(" (")[0]
+            worst = item["Likes it less"].split(" (")[0]
+            st.markdown(f"**{best}** is kinder than **{worst}**")
+            st.caption(item["Why"])
+else:
+    st.info("No big disagreement found with the data available.")
+
+st.caption("Source: Yahoo Finance annual reports and market data. Rule limits are our own simplified "
+           "versions of each investor's ideas, not their official formulas.")
 
 with st.expander("Words explained"):
     st.markdown("""
