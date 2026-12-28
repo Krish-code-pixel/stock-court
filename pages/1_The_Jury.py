@@ -150,6 +150,22 @@ for tab, (investor, rules) in zip(tabs, RULES.items()):
                  for s, f in data.items()]
         st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
 
+st.subheader("Compare with peers")
+chosen = st.selectbox("Company to compare", list(data))
+for column, (metric, low_first, label) in zip(st.columns(3), [
+        ("P/E", True, "P/E (1 = lowest)"),
+        ("ROE %", False, "ROE (1 = highest)"),
+        ("Profit growth %", False, "Profit growth (1 = fastest)")]):
+    values = pd.Series({s: f[metric] for s, f in data.items()}, dtype=float)
+    if metric == "P/E":
+        values = values[values > 0]
+    values = values.dropna()
+    if chosen in values:
+        rank = int(values.rank(ascending=low_first, method="min")[chosen])
+        column.metric(label, f"{rank} of {len(values)}", f"{values[chosen]:.1f}", delta_color="off")
+    else:
+        column.metric(label, "No data")
+
 st.subheader("Where they disagree")
 st.caption("Same company, same numbers, different answers. Only investors with all their data are compared.")
 differences = []

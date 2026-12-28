@@ -62,31 +62,31 @@ def get_info(ticker):
         return {}
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_reports(ticker):
+    company = yf.Ticker(ticker + ".NS")
+    prices = company.history(period="1y")
+    if prices.empty:
+        raise ValueError("Share-price data is unavailable.")
+    return prices, company.income_stmt, company.balance_sheet, company.cashflow
+
+
 stock = yf.Ticker(symbol + ".NS")
 
 with st.spinner("Collecting company information..."):
     try:
-        data = stock.history(period="1y")
+        data, income_statement, balance_sheet, cash_flow = fetch_reports(symbol)
         info = get_info(symbol)
-        income_statement = stock.income_stmt
-        balance_sheet = stock.balance_sheet
-        cash_flow = stock.cashflow
     except Exception as error:
         st.error("We couldn't retrieve the company data.")
         st.caption(f"Technical error: {error}")
         st.stop()
 
-if data.empty:
-    st.error("Historical share-price data is unavailable.")
-    st.stop()
-
 # ---------- 4. Company figures ----------
 latest_price = data["Close"].iloc[-1]
 latest_date = data.index[-1].strftime("%d %B %Y")
 
-pe = info.get("trailingPE")
-roe = info.get("returnOnEquity")
-de = info.get("debtToEquity")
+pe = roe = de = None  # always from the yearly report, like the other pages
 market_cap = info.get("marketCap")
 fcf = info.get("freeCashflow")
 
@@ -120,7 +120,7 @@ if pe is None and market_cap and profit is not None:
         rupee_profit = profit * usd_to_inr() if financial_currency == "USD" else profit
         if rupee_profit > 0:
             pe = market_cap / rupee_profit
-            st.caption("P/E is estimated from the last yearly report.")
+            st.caption("P/E, ROE and debt use the last yearly report.")
     except Exception:
         pass
 
@@ -149,20 +149,17 @@ def format_money(value, currency="INR"):
 
 
 def prepare_statement(statement, currency):
-    table = statement.copy()
-    unit = currency
-    if currency == "INR":
-        unit = "₹ crore"
-        for column in table.columns:
-            if pd.api.types.is_numeric_dtype(table[column]):
-                table[column] = table[column] / 10000000
+    table = statement.apply(pd.to_numeric, errors="coerce")
+    money = ~table.index.astype(str).str.contains("EPS|Tax Rate|Shares|Share Issued")
+    divisor, unit = {"INR": (1e7, "₹ crore"), "USD": (1e9, "US$ billion")}.get(currency, (1, currency))
+    table.loc[money] = table.loc[money] / divisor
     table = table.round(2)
     table.columns = [
         column.strftime("%d %b %Y") if isinstance(column, pd.Timestamp) else str(column)
         for column in table.columns
     ]
     table.index.name = "Financial item"
-    return table.reset_index(), unit
+    return table.reset_index(), f"{unit} (except per-share figures, share counts and rates)"
 
 
 def display_statement(statement, currency, title, description):
@@ -232,6 +229,8 @@ with st.expander("Words explained"):
 
 **Crore**: one hundred lakh.
 """)
+
+verdict_box = st.container(border=True)
 
 overview_tab, health_tab, valuation_tab, statements_tab = st.tabs(
     ["Overview", "Financial Health", "Valuation", "Financial Statements"]
@@ -353,13 +352,19 @@ with health_tab:
 
 
 # ---------- 10. Reverse DCF ----------
+with valuation_tab:
+    st.markdown("**Change the assumptions**")
+    required = st.slider("Yearly return you want (%)", 10, 16, 12) / 100
+    terminal = st.slider("Growth after year 10 (%)", 3, 7, 5) / 100
+
+
 def dcf_value(cash, growth):
     """Today's value of 10 years of cash plus everything after."""
     value = 0
     for year in range(1, 11):
         cash *= 1 + growth
-        value += cash / 1.12 ** year
-    return value + cash * 1.05 / (0.12 - 0.05) / 1.12 ** 10
+        value += cash / (1 + required) ** year
+    return value + cash * (1 + terminal) / (required - terminal) / (1 + required) ** 10
 
 
 expected = None
@@ -416,8 +421,8 @@ with valuation_tab:
             )
             st.write("**Assumptions in our current model:**")
             st.write("- Forecast period: 10 years.")
-            st.write("- Required return: 12% per year.")
-            st.write("- Long-term growth: 5% per year.")
+            st.write(f"- Required return: {required:.0%} per year.")
+            st.write(f"- Long-term growth: {terminal:.0%} per year.")
             st.write("- Starting figure: current free cash flow.")
             st.write("- Growth is assumed to be constant every year.")
             st.warning(
@@ -564,9 +569,31 @@ with valuation_tab:
         st.markdown(f"**Today's share price: ₹{latest_price:,.0f}**")
         st.caption(
             f"Source: Yahoo Finance. Past spare cash growth was {history[0] * 100:.1f}% a year ({history[1]}); "
-            "we keep the starting figure between 0% and 15%. Our assumptions: 12% required return and "
-            "5% growth after year 10. Changing them changes the values a lot. This is not a price target or advice."
+            f"we keep the starting figure between 0% and 15%. Our assumptions: {required:.0%} required return and "
+            f"{terminal:.0%} growth after year 10. Changing them changes the values a lot. This is not a price target or advice."
         )
+
+# ---------- Verdict ----------
+with verdict_box:
+    st.subheader("The verdict so far")
+    actual = past_growth(cash_flow, "Free Cash Flow")
+    left, right = st.columns(2)
+    left.metric("Spare cash growth the price expects",
+                "Not available" if expected is None else f"{expected * 100:.1f}% a year")
+    right.metric("Spare cash growth actually delivered",
+                 "Not available" if actual is None else f"{actual[0] * 100:.1f}% a year")
+    if expected is not None and actual is not None:
+        if expected > actual[0]:
+            st.warning("The price expects faster growth than the recent past.")
+        else:
+            st.success("The price expects no more than the recent past delivered.")
+    warnings = [text for hit, text in [
+        (pe is not None and pe > 40, "P/E above 40"),
+        (roe is not None and roe < 0.15, "ROE below 15%"),
+        (de is not None and de > 100, "debt above owners' money"),
+    ] if hit]
+    st.write("Warnings: " + (", ".join(warnings) if warnings else "none from the checks we could run."))
+    st.caption("A screen based on past reports and your assumptions, not advice.")
 
 # ---------- 15. Footer ----------
 st.divider()

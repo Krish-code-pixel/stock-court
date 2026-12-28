@@ -167,6 +167,20 @@ for reason in reasons:
             st.markdown(f"**{mark}**  {text}")
             st.caption(f"Source: {source}")
 
+MUST_BE_TRUE = {
+    "It looks cheap": "Profit must grow enough that the low price turns out to be a mistake.",
+    "It is growing fast": "Growth must speed up, and you should know what will drive it.",
+    "It is a strong business": "The weak figure must be temporary, with a reason you can name.",
+    "It has little debt": "The company must be able to pay its bills comfortably.",
+    "Its profit turns into cash": "The missing cash must arrive in later years.",
+    "The share price has been rising": "The business, not just the mood, must justify the price.",
+}
+doubts = [r for r in reasons if any(c[0] == "against" for c in checks[r])]
+if doubts:
+    st.subheader("For you to be right")
+    for reason in doubts:
+        st.markdown(f"- **{reason}:** {MUST_BE_TRUE[reason]}")
+
 st.divider()
 st.caption("Limits are our own simple screening rules. Surviving them does not make a stock good. "
            "For learning only, not investment advice.")
