@@ -65,13 +65,28 @@ st.sidebar.caption("Data source: Yahoo Finance")
 # 3. RETRIEVE COMPANY DATA
 # ==========================================================
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_info(ticker):
+    result = yf.Ticker(ticker + ".NS").info
+    if not result.get("marketCap"):
+        raise ValueError("details missing")
+    return result
+
+
+def get_info(ticker):
+    try:
+        return fetch_info(ticker)
+    except Exception:
+        return {}
+
+
 stock = yf.Ticker(symbol + ".NS")
 
 with st.spinner("Collecting company information..."):
 
     try:
         data = stock.history(period="1y")
-        info = stock.info
+        info = get_info(symbol)
 
         income_statement = stock.income_stmt
         balance_sheet = stock.balance_sheet
@@ -104,6 +119,28 @@ de = info.get("debtToEquity")
 
 market_cap = info.get("marketCap")
 fcf = info.get("freeCashflow")
+
+# Backup when Yahoo does not send company details
+market_currency = market_currency or "INR"
+financial_currency = financial_currency or {"TCS": "INR", "INFY": "USD"}.get(symbol)
+
+if market_cap is None:
+    try:
+        market_cap = stock.fast_info["marketCap"]
+    except Exception:
+        pass
+
+if pe is None and market_cap and financial_currency:
+    try:
+        profit = income_statement.loc["Net Income"].dropna().iloc[0]
+        if financial_currency == "USD":
+            profit *= yf.Ticker("INR=X").history(period="5d")["Close"].iloc[-1]
+        if profit > 0:
+            pe = market_cap / profit
+            st.caption("P/E is estimated from the last yearly report.")
+    except Exception:
+        pass
+
 
 
 # ==========================================================
