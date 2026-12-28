@@ -11,11 +11,10 @@ from knowledge.financial_dictionary import find_explanation
 
 st.set_page_config(
     page_title="Stock Court",
-    page_icon="⚖️",
     layout="wide"
 )
 
-st.title("⚖️ Stock Court")
+st.title("Stock Court")
 st.caption("Evidence before opinions.")
 
 st.write(

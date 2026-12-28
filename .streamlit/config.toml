@@ -1,0 +1,11 @@
+[theme]
+base = "light"
+primaryColor = "#8B5E34"
+backgroundColor = "#FAF8F4"
+secondaryBackgroundColor = "#F1ECE3"
+textColor = "#111111"
+borderColor = "#D8D0C2"
+font = "Jost:https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap"
+headingFont = "Cormorant Garamond:https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap"
+baseFontSize = 17
+baseRadius = "none"
