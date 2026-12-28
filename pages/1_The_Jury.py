@@ -6,6 +6,7 @@ st.set_page_config(page_title="The Council", layout="wide")
 
 st.sidebar.page_link("app.py", label="The Dossier")
 st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
+st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")
 st.title("The Council")
 st.caption("Great investing minds, one set of facts. No advice.")
 
