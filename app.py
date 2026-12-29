@@ -44,7 +44,8 @@ companies = dict(zip(listed["NAME OF COMPANY"] + " (" + listed["SYMBOL"] + ")", 
 
 selected_company = st.sidebar.selectbox(
     "Search any NSE company",
-    list(companies.keys())
+    list(companies.keys()),
+    index=list(companies.values()).index("TCS")
 )
 symbol = companies[selected_company]
 
@@ -402,6 +403,13 @@ if market_cap is not None:
         market_cap = None
 
 market_currency = "INR"
+
+
+is_financial = info.get("sector") == "Financial Services"
+if is_financial:
+    de = fcf = None
+    st.warning("This is a financial company. Debt, spare cash and DCF checks are switched off, "
+               "and the cash and earnings quality tests below may mislead.")
 
 
 # ---------- 6. Earnings Quality Analysis data ----------
