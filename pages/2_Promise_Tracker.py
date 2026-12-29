@@ -1,4 +1,5 @@
 import streamlit as st
+from knowledge.layout import brief, tally
 
 st.set_page_config(page_title="The Record", layout="wide")
 
@@ -13,6 +14,9 @@ st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 
 st.title("The Record")
 st.caption("What management said, next to what happened.")
+brief("Does management do what it says?",
+      "A track record helps you judge how much weight to give the next promise.",
+      "Compare the first promise with any later changes to it.")
 st.write("FY26 means April 2025 to March 2026. 'Constant currency' means growth "
          "without the effect of changing exchange rates.")
 
@@ -48,14 +52,24 @@ RECORD = {
          "note": "This is the first forecast. Check for later changes.",
          "links": [("The promise (news report)", HCL_NEXT)]},
     ],
+    "Wipro": [
+        {'said': 'January to March 2026: IT services sales will change 0% to 2% from the quarter before.', 'happened': 'They grew 0.2%.', 'status': 'Met', 'note': 'Near the bottom of the range.', 'links': [('The promise', 'https://www.sec.gov/Archives/edgar/data/1123799/000119312526018114/d848143dex991.htm'), ('The result', 'https://www.sec.gov/Archives/edgar/data/1123799/000119312526161792/d92697dex991.htm')]},
+        {'said': 'April to June 2026: IT services sales will change -2% to 0%.', 'happened': 'They fell 1.2%.', 'status': 'Met', 'note': 'Inside the range, but the promise itself allowed a fall.', 'links': [('The promise', 'https://www.sec.gov/Archives/edgar/data/1123799/000119312526161792/d92697dex991.htm'), ('The result', 'https://www.sec.gov/Archives/edgar/data/0001123799/000119312526312481/d29463dex991.htm')]},
+        {'said': 'July to September 2026: IT services sales will change -1.5% to 0.5%.', 'happened': 'They were flat (0.0%).', 'status': 'Met', 'note': 'Inside the range.', 'links': [('The promise', 'https://www.sec.gov/Archives/edgar/data/0001123799/000119312526312481/d29463dex991.htm'), ('The result', 'https://www.sec.gov/Archives/edgar/data/0001123799/000119312526426841/d188224dex991.htm')]},
+        {'said': 'October to December 2026: IT services sales will change -1.5% to 0.5%.', 'happened': 'The result is not out yet.', 'status': 'Waiting', 'note': 'All Wipro figures are in constant currency.', 'links': [('The promise', 'https://www.sec.gov/Archives/edgar/data/0001123799/000119312526426841/d188224dex991.htm')]},
+    ],
     "TCS": [
         {"said": "FY26: sales outside India will grow faster than in FY25 (about 0.7%).",
-         "happened": "We have not yet confirmed the full-year figure from an official source.",
-         "status": "Not checked",
-         "note": "TCS repeated this during the year. Total company sales include India, so they cannot be used to judge it.",
-         "links": [("The promise (call transcript)", TCS_PROMISE)]},
+         "happened": "Broker reports put it at about 0.1% to 0.5%, below 0.7%.",
+         "status": "Missed",
+         "note": "Based on analyst reports, not a company filing we checked. The two reports differ slightly, but both are below 0.7%.",
+         "links": [("The promise (call transcript)", TCS_PROMISE), ("Result: ICICI Securities", "https://img.etimg.com/photo/130162309.cms"), ("Result: Motilal Oswal", "https://dsijpub.s3.ap-south-1.amazonaws.com/productAttachment/premarketreports/MORNING_INDIA-20260410-MOSL-MI-PG030.pdf")]},
     ],
 }
+
+states = [x["status"] for items in RECORD.values() for x in items]
+st.caption(f"All companies together. Passed = promise met. Look closer = missed. Unknown = still waiting.")
+tally(st.empty(), states.count("Met"), states.count("Missed"), states.count("Waiting"))
 
 for tab, (company, promises) in zip(st.tabs(list(RECORD)), RECORD.items()):
     with tab:

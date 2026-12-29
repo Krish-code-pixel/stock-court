@@ -1,4 +1,5 @@
 import streamlit as st
+from knowledge.layout import brief
 
 st.set_page_config(page_title="The Debut", layout="wide")
 
@@ -16,6 +17,9 @@ for path, label in [
 
 st.title("The Debut")
 st.caption("A new company meets the market. Facts only, no apply or avoid call.")
+brief("What are you really being offered?",
+      "A newly listed company has no share-price history, so the booklet is your main evidence.",
+      "See who gets the money, whether cash matches profit, and read the risks.")
 st.subheader("How to read an IPO booklet")
 st.write("A DRHP is the first draft of the booklet. The RHP is the newer version used when the IPO opens. "
          "Check these before anything else.")
@@ -55,7 +59,7 @@ st.caption("General learning points, not SEBI rules and not advice. No single po
 st.divider()
 
 st.header("Transline Technologies")
-st.write("IPO open 28 to 30 December 2026. Price: ₹252 to ₹265 a share. An IT company "
+st.write("Bidding: 28 to 30 December 2026. Price: ₹252 to ₹265 a share. An IT company "
          "that works in AI-powered surveillance.")
 
 FACTS = "https://www.transiqueadvisors.com/ipo-benchmarking/transline-technologies-ipo/"
@@ -98,18 +102,18 @@ st.subheader("Subscription: how many people want it")
 st.write("1.00x means requests equal the shares on offer. 2.00x means twice as many were asked for.")
 st.dataframe(
     [
-        {"Group": "QIB (without anchor)", "Times": "0.66x", "In simple words": "Big professionals, like mutual funds, banks and insurers."},
-        {"Group": "NII / HNI (total)", "Times": "4.99x", "In simple words": "People and firms applying for more than 2 lakh rupees."},
-        {"Group": "-- Big HNI (bNII)", "Times": "6.92x", "In simple words": "Part of HNI: applying for more than 10 lakh rupees."},
-        {"Group": "-- Small HNI (sNII)", "Times": "1.14x", "In simple words": "Part of HNI: above 2 lakh, up to 10 lakh rupees."},
-        {"Group": "Retail", "Times": "0.60x", "In simple words": "Everyday people applying for up to 2 lakh rupees."},
-        {"Group": "Total", "Times": "1.56x", "In simple words": "All the groups above together."},
+        {"Group": "QIB (without anchor)", "Times": "0.78x", "In simple words": "Big professionals, like mutual funds, banks and insurers."},
+        {"Group": "NII / HNI (total)", "Times": "8.02x", "In simple words": "People and firms applying for more than 2 lakh rupees."},
+        {"Group": "-- Big HNI (bNII), day 1", "Times": "6.92x", "In simple words": "Part of HNI: applying for more than 10 lakh rupees."},
+        {"Group": "-- Small HNI (sNII), day 1", "Times": "1.14x", "In simple words": "Part of HNI: above 2 lakh, up to 10 lakh rupees."},
+        {"Group": "Retail", "Times": "1.97x", "In simple words": "Everyday people applying for up to 2 lakh rupees."},
+        {"Group": "Total", "Times": "2.93x", "In simple words": "All the groups above together."},
     ],
     hide_index=True, width="stretch",
 )
-st.caption("End of day 1, 28 December 2026. These numbers change until bidding closes on 30 December. "
+st.caption("As of 3:22 pm on 29 December 2026, not final. The two HNI parts are from the end of day 1. "
            "Anchor investors are big professionals who get shares before the IPO opens.")
-st.markdown("[Source](https://www.chittorgarh.com/ipo_subscription/transline-technologies-ipo/2575/)")
+st.markdown("[Source](https://www.ipomarket.in/ipo/transline-technologies-ipo) | [Day 1 split](https://www.chittorgarh.com/ipo_subscription/transline-technologies-ipo/2575/) | Check final figures on the NSE or BSE website.")
 
 st.subheader("Grey market premium (GMP)")
 st.write("GMP is the extra price people talk about in an unofficial market before the shares are listed. "
@@ -138,7 +142,7 @@ st.caption("In crore rupees. A minus means more cash went out than came in.")
 st.write("**Look closer:** cash from daily work was negative in two of these four periods.")
 st.markdown("[Source for company figures](https://insights.dsij.in/dsijarticledetail/conceptia-technologies-ipo-opens-today-swan-defence-and-krishna-defence-hold-4550-per-cent-stake-61244)")
 
-st.write("**Subscription:** 67.51x in total at 10:56 am on 29 December 2026. It changes until the IPO closes.")
+st.write("**Subscription:** 67.51x in total at 10:56 am on 29 December 2026. Not final; check NSE for the final figure.")
 st.markdown("[Source for subscription](https://www.alphave.in/ipo)")
 
 st.divider()
