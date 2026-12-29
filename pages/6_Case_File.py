@@ -3,6 +3,7 @@ from datetime import date
 
 import pandas as pd
 import streamlit as st
+from knowledge.companies import pick
 import yfinance as yf
 
 st.set_page_config(page_title="The Case File", layout="wide")
@@ -200,7 +201,7 @@ symbols = list(names())
 case_tab, compare_tab = st.tabs(["Case file", "Compare two"])
 
 with case_tab:
-    symbol = st.selectbox("Company", symbols, index=symbols.index("TCS"), format_func=names().get)
+    symbol = pick()
     result = get(symbol)
     if result:
         sector, bank, facts = result

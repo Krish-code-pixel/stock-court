@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import streamlit as st
+from knowledge.companies import pick
 import yfinance as yf
 
 st.set_page_config(page_title="The Forensic Lab", layout="wide")
@@ -40,7 +41,7 @@ st.title("The Forensic Lab")
 st.caption("Analyst-grade tests, explained in plain English. The working is always shown.")
 
 symbols = list(names())
-symbol = st.selectbox("Company", symbols, index=symbols.index("TCS"), format_func=names().get)
+symbol = pick()
 try:
     prices, (income, balance, cash), sector, beta, market = load(symbol)
 except Exception as error:
