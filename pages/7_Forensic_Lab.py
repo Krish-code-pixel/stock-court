@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import streamlit as st
+from knowledge.layout import brief, tally
 from knowledge.companies import pick
 import yfinance as yf
 
@@ -39,6 +40,10 @@ def load(symbol):
 
 st.title("The Forensic Lab")
 st.caption("Analyst-grade tests, explained in plain English. The working is always shown.")
+
+brief('What do deeper tests reveal?',
+      'A company can look fine on simple numbers and still hide weak spots.',
+      'Open the working and check the inputs.')
 
 symbols = list(names())
 symbol = pick()
@@ -85,6 +90,7 @@ bank = sector == "Financial Services"
 if bank:
     st.warning("Banks, insurers and lenders use money differently, so only the price risk test applies.")
 
+summary = st.empty()
 tabs = st.tabs(["Return vs cost", "Strength (F)", "Distress (Z)", "Accounts (M)", "10,000 futures", "Price risk"])
 
 SIMPLE = [
@@ -316,6 +322,15 @@ with tabs[5]:
     st.write(f"At its worst, ₹100 put in at a peak became ₹{100 + fall.min():.0f}.")
     st.line_chart(fall)
     st.caption("Up to five years of Yahoo Finance prices. Past falls do not limit future falls.")
+
+if not bank:
+    g = globals()
+    checks = []
+    for names_, rule in [(("roic", "wacc"), lambda a, b: a > b), (("z",), lambda a: a > 2.6), (("m",), lambda a: a <= -1.78)]:
+        values = [g.get(n) for n in names_]
+        known = all(x is not None and np.isfinite(x) for x in values)
+        checks.append(bool(rule(*values)) if known else None)
+    tally(summary, checks.count(True), checks.count(False), checks.count(None))
 
 st.divider()
 st.caption("For learning only, not investment advice.")

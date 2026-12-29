@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from knowledge.layout import brief, tally
 from knowledge.companies import is_financial, names, pick
 import yfinance as yf
 
@@ -15,6 +16,10 @@ st.sidebar.page_link("pages/7_Forensic_Lab.py", label="The Forensic Lab")
 st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 st.title("The Council")
 st.caption("Great investing minds, one set of facts. No advice.")
+
+brief('Would different styles of investor like the same company?',
+      'Each style protects against a different mistake: overpaying, weak business or no growth.',
+      'Find the rule that failed and ask why.')
 
 mine = pick("Your company")
 others = st.multiselect(
@@ -142,6 +147,11 @@ for symbol, f in data.items():
 
 if not data:
     st.stop()
+
+if mine in data:
+    results = [check(data[mine][m], s, l) for rules in RULES.values() for m, s, l, _ in rules]
+    st.caption(f"Rule checks for {mine} (a repeated rule counts once for each investor)")
+    tally(st.empty(), results.count("Pass"), results.count("Fail"), results.count("No data"))
 
 st.subheader("Scoreboard")
 st.caption("One dot per rule.  ● passed   ○ failed   – no data")

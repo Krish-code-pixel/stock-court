@@ -1,4 +1,5 @@
 import streamlit as st
+from knowledge.layout import brief, tally
 from knowledge.companies import is_financial, pick
 import yfinance as yf
 
@@ -15,6 +16,10 @@ st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 
 st.title("The Cross-Examination")
 st.caption("Tell us why you like it. We look for evidence against you.")
+
+brief('Does the evidence support your reason?',
+      'It is easy to notice only the facts that agree with you.',
+      'For each cross, find out whether the cause is temporary.')
 
 COMPANIES = ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM",
              "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"]
@@ -159,6 +164,9 @@ checks["The share price has been rising"] = [
 if is_financial(symbol):
     for r in ["It has little debt", "Its profit turns into cash"]:
         checks[r] = [("missing", "This test does not apply to banks, insurers or lenders.", "Our rule")]
+
+marks = [c[0] for r in reasons for c in checks[r]]
+tally(st.empty(), marks.count("clear"), marks.count("against"), marks.count("missing"))
 
 for reason in reasons:
     results = checks[reason]

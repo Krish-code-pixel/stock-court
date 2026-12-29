@@ -3,6 +3,7 @@ from datetime import date
 
 import pandas as pd
 import streamlit as st
+from knowledge.layout import brief
 from knowledge.companies import pick
 import yfinance as yf
 
@@ -197,6 +198,10 @@ def case_page(title, verdict_text, flags, must, missing, rows):
 
 st.title("The Case File")
 st.caption("One company, one page, every number labelled.")
+
+brief('What would have to be true about this company?',
+      'Seeing the facts on one page shows what is strong, weak or missing.',
+      'Verify the important numbers in the annual report.')
 symbols = list(names())
 case_tab, compare_tab = st.tabs(["Case file", "Compare two"])
 

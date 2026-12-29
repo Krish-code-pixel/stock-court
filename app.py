@@ -2,6 +2,7 @@
 import re
 import pandas as pd
 import streamlit as st
+from knowledge.layout import brief
 from knowledge.companies import names, pick
 import yfinance as yf
 
@@ -37,6 +38,10 @@ hr { margin: 1.25rem 0; }
 
 st.title("Aurum Ledger")
 st.caption("Where every price must prove itself.")
+
+brief('What is this company, and what does its price ask you to believe?',
+      'A good company can still be a poor purchase at too high a price.',
+      'Read anything marked for a closer look, then test your reason in The Cross-Examination.')
 
 
 # ---------- 2. Companies ----------

@@ -2,6 +2,7 @@ import json
 from datetime import date
 
 import streamlit as st
+from knowledge.layout import brief
 from knowledge.companies import is_financial, names, pick
 import yfinance as yf
 
@@ -18,6 +19,10 @@ st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 
 st.title("The Sealed Verdict")
 st.caption("Write your reasons today. Face them later.")
+
+brief('Will your reason still be true later?',
+      'Writing it down now stops you from quietly changing your story.',
+      'Come back after the next yearly report.')
 
 COMPANIES = ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM",
              "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"]
