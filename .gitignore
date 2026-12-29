@@ -1,2 +1,12 @@
 /.venv
 __pycache__/
+
+.DS_Store
+.vscode/
+*.backup
+*.backup2
+*.textClipping
+*.zip
+app_backup.py
+upgrade.py
+all_companies.py
