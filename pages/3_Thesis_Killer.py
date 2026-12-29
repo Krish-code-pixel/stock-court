@@ -8,6 +8,7 @@ st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
 st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")
 st.sidebar.page_link("pages/3_Thesis_Killer.py", label="The Cross-Examination")
 st.sidebar.page_link("pages/4_Sealed_Verdict.py", label="The Sealed Verdict")
+st.sidebar.page_link("pages/5_IPO_Report_Card.py", label="The Debut")
 
 st.title("The Cross-Examination")
 st.caption("Tell us why you like it. We look for evidence against you.")
