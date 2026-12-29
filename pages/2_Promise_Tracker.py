@@ -3,6 +3,7 @@ from knowledge.layout import brief, tally
 
 st.set_page_config(page_title="The Record", layout="wide")
 
+st.sidebar.page_link("pages/0_Start_Here.py", label="Start Here")
 st.sidebar.page_link("app.py", label="The Dossier")
 st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
 st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")

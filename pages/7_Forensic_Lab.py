@@ -9,7 +9,7 @@ st.set_page_config(page_title="The Forensic Lab", layout="wide")
 np.seterr(all="ignore")
 
 for path, label in [
-    ("app.py", "The Dossier"), ("pages/1_The_Jury.py", "The Council"),
+    ("pages/0_Start_Here.py", "Start Here"), ("app.py", "The Dossier"), ("pages/1_The_Jury.py", "The Council"),
     ("pages/2_Promise_Tracker.py", "The Record"), ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
     ("pages/4_Sealed_Verdict.py", "The Sealed Verdict"), ("pages/5_IPO_Report_Card.py", "The Debut"),
     ("pages/6_Case_File.py", "The Case File"), ("pages/7_Forensic_Lab.py", "The Forensic Lab"),

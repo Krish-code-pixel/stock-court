@@ -10,7 +10,7 @@ import yfinance as yf
 st.set_page_config(page_title="The Case File", layout="wide")
 
 for path, label in [
-    ("app.py", "The Dossier"),
+    ("pages/0_Start_Here.py", "Start Here"), ("app.py", "The Dossier"),
     ("pages/1_The_Jury.py", "The Council"),
     ("pages/2_Promise_Tracker.py", "The Record"),
     ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
