@@ -38,27 +38,18 @@ st.caption("Where every price must prove itself.")
 
 # ---------- 2. Companies ----------
 
-companies = {
-    "Tata Consultancy Services": "TCS",
-    "Infosys": "INFY",
-    "HCL Technologies": "HCLTECH",
-    "Wipro": "WIPRO",
-    "Tech Mahindra": "TECHM",
-    "LTIMindtree": "LTM",
-    "Persistent Systems": "PERSISTENT",
-    "Coforge": "COFORGE",
-    "Mphasis": "MPHASIS",
-    "Oracle Financial Services Software": "OFSS",
-}
+listed = pd.read_csv("data/nse_companies.csv")
+listed.columns = listed.columns.str.strip()
+companies = dict(zip(listed["NAME OF COMPANY"] + " (" + listed["SYMBOL"] + ")", listed["SYMBOL"]))
 
 selected_company = st.sidebar.selectbox(
-    "Choose an IT company",
+    "Search any NSE company",
     list(companies.keys())
 )
 symbol = companies[selected_company]
 
 st.sidebar.divider()
-st.sidebar.caption("Coverage: 10 Indian IT companies")
+st.sidebar.caption("Company list: NSE main board")
 st.sidebar.caption("Data source: Yahoo Finance")
 
 
