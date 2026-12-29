@@ -13,6 +13,7 @@ st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")
 st.sidebar.page_link("pages/3_Thesis_Killer.py", label="The Cross-Examination")
 st.sidebar.page_link("pages/4_Sealed_Verdict.py", label="The Sealed Verdict")
 st.sidebar.page_link("pages/5_IPO_Report_Card.py", label="The Debut")
+st.sidebar.page_link("pages/7_Forensic_Lab.py", label="The Forensic Lab")
 st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 
 st.title("The Sealed Verdict")
