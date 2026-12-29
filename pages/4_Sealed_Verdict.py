@@ -2,6 +2,7 @@ import json
 from datetime import date
 
 import streamlit as st
+from knowledge.companies import is_financial, names, pick
 import yfinance as yf
 
 st.set_page_config(page_title="The Sealed Verdict", layout="wide")
@@ -56,11 +57,11 @@ TESTS = [
 seal_tab, open_tab = st.tabs(["Seal a new verdict", "Open a sealed verdict"])
 
 with seal_tab:
-    symbol = st.selectbox("Company", COMPANIES)
+    symbol = pick()
     reason = st.text_area("Why do you like it?")
     now = load(symbol)
     limits = {}
-    for name, default, rule, words in TESTS:
+    for name, default, rule, words in [t for t in TESTS if not (t[0] == "Debt to equity" and is_financial(symbol))]:
         limits[name] = st.number_input(f"{name}: {rule}", value=default, help=words)
         st.caption(f"{words} Latest: {now[name]:.2f}")
 
@@ -79,13 +80,15 @@ with open_tab:
         try:
             old = json.load(upload)
             company = old["company"]
-            assert company in COMPANIES
+            assert company in names()
             st.subheader(f"{company}, sealed on {old['sealed_on']}")
             st.text(old["reason"])
             current = load(company)
             if current["report"] == old["report"]:
                 st.info("No new yearly report since you sealed this. Come back after the next one.")
             for name, _, rule, _ in TESTS:
+                if name not in old["limits"]:
+                    continue
                 value, limit = current[name], float(old["limits"][name])
                 passed = value >= limit if rule == "at least" else value <= limit
                 mark = "✓ Held" if passed else "✕ Broke"

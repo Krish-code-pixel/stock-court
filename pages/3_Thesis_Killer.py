@@ -1,4 +1,5 @@
 import streamlit as st
+from knowledge.companies import is_financial, pick
 import yfinance as yf
 
 st.set_page_config(page_title="The Cross-Examination", layout="wide")
@@ -16,7 +17,7 @@ st.caption("Tell us why you like it. We look for evidence against you.")
 COMPANIES = ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM",
              "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"]
 
-symbol = st.selectbox("Company", COMPANIES)
+symbol = pick()
 reasons = st.multiselect(
     "Why do you like it?",
     ["It looks cheap", "It is growing fast", "It is a strong business",
@@ -152,6 +153,10 @@ checks["The share price has been rising"] = [
     test(float((1 - prices.iloc[-1] / prices.max()) * 100), lambda x: x > 15,
          "It is {}% below its highest price of the year (our limit: 15%).", "Yahoo Finance, share prices"),
 ]
+
+if is_financial(symbol):
+    for r in ["It has little debt", "Its profit turns into cash"]:
+        checks[r] = [("missing", "This test does not apply to banks, insurers or lenders.", "Our rule")]
 
 for reason in reasons:
     results = checks[reason]

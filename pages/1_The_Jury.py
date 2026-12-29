@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from knowledge.companies import is_financial, names, pick
 import yfinance as yf
 
 st.set_page_config(page_title="The Council", layout="wide")
@@ -13,8 +14,12 @@ st.sidebar.page_link("pages/5_IPO_Report_Card.py", label="The Debut")
 st.title("The Council")
 st.caption("Great investing minds, one set of facts. No advice.")
 
-COMPANIES = ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM",
-             "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"]
+mine = pick("Your company")
+others = st.multiselect(
+    "Compare with (up to 6)", [s for s in names() if s != mine],
+    default=[s for s in ["TCS", "INFY", "HCLTECH"] if s != mine],
+    max_selections=6, format_func=names().get)
+COMPANIES = [mine] + others
 
 # (number, sign, limit, simple meaning)
 RULES = {
@@ -127,6 +132,11 @@ with st.spinner("The council is reading the reports..."):
             data[symbol] = facts(symbol)
         except Exception:
             st.caption(f"{symbol}: data not available right now.")
+
+for symbol, f in data.items():
+    if is_financial(symbol):
+        f.update({"Debt to equity": None, "Current ratio": None, "Spare cash (crore)": None})
+        st.caption(f"{symbol} is a financial company: debt and cash rules do not apply.")
 
 if not data:
     st.stop()

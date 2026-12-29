@@ -2,6 +2,7 @@
 import re
 import pandas as pd
 import streamlit as st
+from knowledge.companies import names, pick
 import yfinance as yf
 
 from knowledge.financial_dictionary import find_explanation
@@ -38,16 +39,9 @@ st.caption("Where every price must prove itself.")
 
 # ---------- 2. Companies ----------
 
-listed = pd.read_csv("data/nse_companies.csv")
-listed.columns = listed.columns.str.strip()
-companies = dict(zip(listed["NAME OF COMPANY"] + " (" + listed["SYMBOL"] + ")", listed["SYMBOL"]))
-
-selected_company = st.sidebar.selectbox(
-    "Search any NSE company",
-    list(companies.keys()),
-    index=list(companies.values()).index("TCS")
-)
-symbol = companies[selected_company]
+with st.sidebar:
+    symbol = pick("Search any NSE company")
+selected_company = names()[symbol]
 
 st.sidebar.divider()
 st.sidebar.caption("Company list: NSE main board")
