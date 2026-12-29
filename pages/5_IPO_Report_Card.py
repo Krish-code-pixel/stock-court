@@ -104,16 +104,14 @@ st.dataframe(
     [
         {"Group": "QIB (without anchor)", "Times": "0.78x", "In simple words": "Big professionals, like mutual funds, banks and insurers."},
         {"Group": "NII / HNI (total)", "Times": "8.02x", "In simple words": "People and firms applying for more than 2 lakh rupees."},
-        {"Group": "-- Big HNI (bNII), day 1", "Times": "6.92x", "In simple words": "Part of HNI: applying for more than 10 lakh rupees."},
-        {"Group": "-- Small HNI (sNII), day 1", "Times": "1.14x", "In simple words": "Part of HNI: above 2 lakh, up to 10 lakh rupees."},
         {"Group": "Retail", "Times": "1.97x", "In simple words": "Everyday people applying for up to 2 lakh rupees."},
         {"Group": "Total", "Times": "2.93x", "In simple words": "All the groups above together."},
     ],
     hide_index=True, width="stretch",
 )
-st.caption("As of 3:22 pm on 29 December 2026, not final. The two HNI parts are from the end of day 1. "
+st.caption("As of 3:22 pm on 29 December 2026, not final. "
            "Anchor investors are big professionals who get shares before the IPO opens.")
-st.markdown("[Source](https://www.ipomarket.in/ipo/transline-technologies-ipo) | [Day 1 split](https://www.chittorgarh.com/ipo_subscription/transline-technologies-ipo/2575/) | Check final figures on the NSE or BSE website.")
+st.markdown("[Source](https://www.ipomarket.in/ipo/transline-technologies-ipo) | Check final figures on the NSE or BSE website.")
 
 st.subheader("Grey market premium (GMP)")
 st.write("GMP is the extra price people talk about in an unofficial market before the shares are listed. "
