@@ -1314,3 +1314,56 @@ st.caption(
     "Yahoo Finance and may be delayed, incomplete or inaccurate. All calculations and "
     "source figures should be independently checked."
 )
+
+
+# ==========================================================
+# 16. DIVIDENDS
+# ==========================================================
+
+with overview_tab:
+
+    st.subheader("Dividends")
+    st.write("A dividend is money the company shares with its owners, for each share they hold.")
+
+    try:
+        paid = stock.dividends
+    except Exception:
+        paid = None
+
+    if paid is None or paid.empty:
+        st.info("No dividend data is available for this company right now.")
+    else:
+        today = pd.Timestamp.now(tz=paid.index.tz)
+        last_year = paid[paid.index > today - pd.DateOffset(years=1)].sum()
+
+        a, b = st.columns(2)
+        a.metric("Paid per share, last 12 months", f"₹{last_year:,.2f}")
+        b.metric("Dividend yield", f"{last_year / latest_price * 100:.2f}%")
+        st.caption("Yield: rupees of dividend in a year for every 100 rupees paid for a share today.")
+
+        fy = paid.index.year + (paid.index.month >= 4)
+        yearly = paid.groupby(fy).sum().tail(6)
+        this_fy = today.year + (today.month >= 4)
+        st.dataframe(
+            [{"Financial year": f"FY{y % 100:02d}" + (" (so far)" if y == this_fy else ""),
+              "Dividend per share": f"₹{v:,.2f}"} for y, v in yearly.items()],
+            hide_index=True, width="stretch",
+        )
+
+        try:
+            row = pd.DataFrame({
+                "paid": cash_flow.loc["Cash Dividends Paid"].abs(),
+                "spare": cash_flow.loc["Free Cash Flow"],
+            }).dropna().sort_index().iloc[-1]
+            if row["spare"] > 0:
+                st.markdown(f"**Could spare cash pay for it?** In the year ending {row.name:%b %Y}, the company "
+                            f"paid **{row['paid'] / row['spare'] * 100:.0f}** as dividends for every 100 of spare cash.")
+                if row["paid"] > row["spare"]:
+                    st.warning("Flag: dividends were larger than spare cash that year.")
+            else:
+                st.warning("Flag: there was no spare cash that year.")
+        except Exception:
+            st.caption("Cash cover could not be checked: data is missing.")
+
+        st.caption("Source: Yahoo Finance dividend history and annual cash flow statement. "
+                   "Payments may include one-time special dividends. Past dividends are not guaranteed.")
