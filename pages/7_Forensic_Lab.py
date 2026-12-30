@@ -327,5 +327,274 @@ if not bank:
         checks.append(bool(rule(*values)) if known else None)
     tally(summary, checks.count(True), checks.count(False), checks.count(None))
 
+
+# ---------- Are profits real? (moved from The Dossier) ----------
+from knowledge.earnings_quality import earnings_quality_report
+
+# ---------- 4. Currency and number formatting ----------
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def usd_to_inr():
+    rates = yf.Ticker("INR=X").history(period="5d")["Close"].dropna()
+
+    if rates.empty:
+        raise ValueError("USD to INR exchange rate is unavailable.")
+
+    return float(rates.iloc[-1])
+
+
+def convert_to_inr(value, currency="INR"):
+    if value is None or pd.isna(value):
+        return None
+
+    value = float(value)
+
+    if currency == "USD":
+        return value * usd_to_inr()
+
+    return value
+
+
+def format_indian_number(value, decimals=2):
+    try:
+        if pd.isna(value):
+            return "—"
+
+        value = float(value)
+        sign = "-" if value < 0 else ""
+        number = f"{abs(value):.{decimals}f}"
+
+        whole, separator, fraction = number.partition(".")
+
+        if len(whole) > 3:
+            last_three = whole[-3:]
+            remaining = whole[:-3]
+
+            groups = []
+            while len(remaining) > 2:
+                groups.insert(0, remaining[-2:])
+                remaining = remaining[:-2]
+
+            if remaining:
+                groups.insert(0, remaining)
+
+            whole = ",".join(groups) + "," + last_three
+
+        if decimals > 0:
+            return f"{sign}{whole}.{fraction}"
+
+        return f"{sign}{whole}"
+
+    except (ValueError, TypeError):
+        return str(value)
+
+
+def format_rupees(value, decimals=2):
+    if value is None or pd.isna(value):
+        return "Not available"
+
+    return f"₹{format_indian_number(value, decimals)}"
+
+
+def format_money(value, currency="INR"):
+    """Display monetary amounts in ₹ crore."""
+
+    if value is None or pd.isna(value):
+        return "Not available"
+
+    rupees = convert_to_inr(value, currency)
+
+    if rupees is None:
+        return "Not available"
+
+    crore = rupees / 10_000_000
+
+    return f"₹{format_indian_number(crore)} crore"
+
+
+def format_earnings_table(table, monetary_columns, currency):
+    """Display Earnings Quality monetary figures in ₹ crore."""
+
+    display_table = table.copy()
+
+    for column in display_table.columns:
+        if column in monetary_columns:
+            display_table[column] = display_table[column].apply(
+                lambda value: format_money(value, currency)
+            )
+
+        elif pd.api.types.is_numeric_dtype(display_table[column]):
+            display_table[column] = display_table[column].apply(
+                lambda value: format_indian_number(value)
+                if pd.notna(value)
+                else "Not available"
+            )
+
+    return display_table
+
+
+if not bank:
+    try:
+        financial_currency = yf.Ticker(symbol + ".NS").info.get("financialCurrency")
+    except Exception:
+        financial_currency = None
+    financial_currency = financial_currency or ("USD" if symbol == "INFY" else "INR")
+    earnings_quality = earnings_quality_report(income, balance, cash)
+    health_tab = st.container()
+    with health_tab:
+        st.divider()
+        st.subheader("Earnings Quality Analysis")
+
+        st.write(
+            "Are the company's reported profits supported by actual cash, "
+            "and are customer payments keeping pace with sales?"
+        )
+
+        cash_result = earnings_quality.get("cash_conversion")
+        accruals_result = earnings_quality.get("accruals_ratio")
+        receivables_result = earnings_quality.get("receivables_vs_revenue")
+        coverage = earnings_quality.get("data_coverage", {})
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            value = (
+                f"{format_indian_number(cash_result['cumulative_ratio'])}x"
+                if cash_result else "Not available"
+            )
+
+            st.metric("Cumulative cash conversion", value)
+            st.caption("Operating cash flow ÷ Net income")
+
+        with col2:
+            value = (
+                f"{format_indian_number(accruals_result['average_ratio'] * 100)}%"
+                if accruals_result else "Not available"
+            )
+
+            st.metric("Average accruals ratio", value)
+            st.caption("(Net income − operating cash flow) ÷ average assets")
+
+        with col3:
+            years = coverage.get("receivables_vs_revenue_years", 0)
+
+            st.metric(
+                "Receivables analysis",
+                f"{format_indian_number(years, 0)} years"
+            )
+
+            st.caption("Available historical comparison")
+
+        st.divider()
+
+        # Cash conversion
+        st.markdown("### 1. Cash conversion")
+
+        st.write(
+            "This checks whether accounting profit is turning into cash "
+            "from the company's normal business activities."
+        )
+
+        if cash_result and cash_result.get("annual_data") is not None:
+            st.dataframe(
+                format_earnings_table(
+                    cash_result["annual_data"],
+                    ["profit", "cash"],
+                    financial_currency
+                ),
+                width="stretch"
+            )
+
+            st.caption(
+                f"Historical coverage: "
+                f"{coverage.get('cash_conversion_years', 0)} years."
+            )
+
+        else:
+            st.info("Cash conversion data is unavailable.")
+
+        # Accruals ratio
+        st.markdown("### 2. Accruals ratio")
+
+        st.write(
+            "This compares reported profit with operating cash flow, "
+            "relative to the company's average assets."
+        )
+
+        if accruals_result and accruals_result.get("annual_data") is not None:
+            st.dataframe(
+                format_earnings_table(
+                    accruals_result["annual_data"],
+                    ["profit", "cash", "average_assets", "accruals"],
+                    financial_currency
+                ),
+                width="stretch"
+            )
+
+            st.caption(
+                f"Historical coverage: "
+                f"{coverage.get('accruals_ratio_years', 0)} years."
+            )
+
+        else:
+            st.info("Accruals data is unavailable.")
+
+        # Receivables versus revenue
+        st.markdown("### 3. Receivables versus revenue")
+
+        st.write(
+            "This checks whether money customers owe the company is growing "
+            "faster than the company's sales."
+        )
+
+        if receivables_result and receivables_result.get("annual_data") is not None:
+            st.dataframe(
+                format_earnings_table(
+                    receivables_result["annual_data"],
+                    ["revenue", "receivables"],
+                    financial_currency
+                ),
+                width="stretch"
+            )
+
+            st.caption(
+                f"Historical coverage: "
+                f"{coverage.get('receivables_vs_revenue_years', 0)} years."
+            )
+
+        else:
+            st.info("Receivables comparison data is unavailable.")
+
+        with st.expander("How should we interpret these measurements?"):
+            st.write(
+                "**Cash conversion:** Consistently strong cash generation "
+                "relative to profit can support confidence in earnings."
+            )
+
+            st.write(
+                "**Accruals ratio:** A persistently high positive ratio can "
+                "suggest that reported profit is not being matched by operating cash."
+            )
+
+            st.write(
+                "**Receivables versus revenue:** Receivables growing faster "
+                "than revenue may deserve investigation into customer collections "
+                "and payment terms."
+            )
+
+            st.warning(
+                "These are screening signals, not proof of manipulation or fraud. "
+                "Business conditions, accounting policies and reporting data "
+                "must be examined before drawing conclusions."
+            )
+
+        st.caption(
+            "Source: Yahoo Finance annual financial statements. "
+            "Each test uses its own available historical data. "
+            "Missing years are not estimated or filled in. "
+            "Monetary figures are displayed in ₹ crore."
+        )
+
+
 st.divider()
 st.caption("For learning only, not investment advice.")

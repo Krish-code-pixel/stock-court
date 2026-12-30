@@ -5,7 +5,8 @@ import streamlit as st
 
 GROUPS = [
     ("Begin", [("pages/0_Start_Here.py", "Start Here")]),
-    ("Judge one company", [("app.py", "The Dossier"), ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
+    ("Judge one company", [("app.py", "The Dossier"), ("pages/12_Price_Test.py", "The Price Test"),
+                           ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
                            ("pages/7_Forensic_Lab.py", "The Forensic Lab"), ("pages/10_Chambers.py", "The Chambers"),
                            ("pages/6_Case_File.py", "The Case File")]),
     ("Get a second opinion", [("pages/1_The_Jury.py", "The Council"), ("pages/2_Promise_Tracker.py", "The Record")]),

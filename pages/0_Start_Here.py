@@ -48,10 +48,13 @@ and what would make sales speed up? Without them, you know the story better than
 st.header("What each room is for")
 st.write("Start with the question that worries you. You do not need every page.")
 ROOMS = [
-    ("app.py", "The Dossier", "What am I actually paying for?",
-     "You see a ₹500 share and cannot tell if that is costly. It puts price beside profit, cash and debt, and shows the growth the price assumes.",
+    ("app.py", "The Dossier", "What is this company?",
+     "Its share price, key numbers, three financial statements and dividends.",
+     "You know what you are looking at before judging it.", "It rests on Yahoo Finance data."),
+    ("pages/12_Price_Test.py", "The Price Test", "What am I actually paying for?",
+     "It shows the growth today's price assumes, next to the growth the company delivered.",
      "A share price alone means nothing. This gives it something to be measured against.",
-     "It rests on Yahoo Finance data and on assumptions you can change."),
+     "It depends on assumptions you can change."),
     ("pages/1_The_Jury.py", "The Council", "Would a different kind of investor disagree with me?",
      "A bargain hunter may reject a company that a growth investor likes. You see which rule causes the split.",
      "You find the assumption your opinion depends on.",

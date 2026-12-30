@@ -206,15 +206,9 @@ st.caption("Source: Yahoo Finance annual reports and market data. Rule limits ar
 
 with st.expander("Words explained"):
     st.markdown("""
-**P/E**: rupees you pay for 1 rupee of yearly profit.
-
 **P/B**: price compared with what the owners have in the books.
 
 **Current ratio**: money and things usable soon, compared with bills due soon.
-
-**ROE**: what the owners' 100 rupees earns in a year.
-
-**Debt to equity**: borrowed money compared with the owners' own money.
 
 **PEG**: P/E compared with how fast profit grows each year.
 """)

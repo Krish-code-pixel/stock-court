@@ -7,7 +7,6 @@ from knowledge.companies import names, pick
 import yfinance as yf
 
 from knowledge.financial_dictionary import find_explanation
-from knowledge.earnings_quality import earnings_quality_report
 
 
 # ---------- 1. Page setup ----------
@@ -33,9 +32,9 @@ hr { margin: 1.25rem 0; }
 st.title("Aurum Ledger")
 st.caption("Where every price must prove itself.")
 
-brief('What is this company, and what does its price ask you to believe?',
-      'A good company can still be a poor purchase at too high a price.',
-      'Read anything marked for a closer look, then test your reason in The Cross-Examination.')
+brief('What is this company?',
+      'You cannot judge a price before you know what you are buying.',
+      'See what the price asks you to believe in The Price Test.')
 
 
 # ---------- 2. Companies ----------
@@ -403,38 +402,8 @@ market_currency = "INR"
 is_financial = info.get("sector") == "Financial Services"
 if is_financial:
     de = fcf = None
-    st.warning("This is a financial company. Debt, spare cash and DCF checks are switched off, "
-               "and the cash and earnings quality tests below may mislead.")
-
-
-# ---------- 6. Earnings Quality Analysis data ----------
-
-earnings_quality = earnings_quality_report(
-    income_statement,
-    balance_sheet,
-    cash_flow
-)
-
-
-def format_earnings_table(table, monetary_columns, currency):
-    """Display Earnings Quality monetary figures in ₹ crore."""
-
-    display_table = table.copy()
-
-    for column in display_table.columns:
-        if column in monetary_columns:
-            display_table[column] = display_table[column].apply(
-                lambda value: format_money(value, currency)
-            )
-
-        elif pd.api.types.is_numeric_dtype(display_table[column]):
-            display_table[column] = display_table[column].apply(
-                lambda value: format_indian_number(value)
-                if pd.notna(value)
-                else "Not available"
-            )
-
-    return display_table
+    st.warning("This is a financial company. Debt and spare cash figures are switched off."
+               "")
 
 
 # ---------- 7. Header ----------
@@ -464,22 +433,9 @@ if financial_currency == "USD":
 
 # ---------- 8. Headline numbers and tabs ----------
 
-a, b, c = st.columns(3)
-
-a.metric(
-    "Share price",
-    format_rupees(latest_price)
-)
-
-b.metric(
-    "Market value",
-    format_money(market_cap)
-)
-
-c.metric(
-    "P/E ratio",
-    "Not available" if pe is None else f"{format_indian_number(pe)}x"
-)
+a, b = st.columns(2)
+a.metric("Share price", format_rupees(latest_price))
+b.metric("Market value", format_money(market_cap))
 
 
 with st.expander("Words explained"):
@@ -496,21 +452,14 @@ with st.expander("Words explained"):
 
 **Debt to equity**: borrowed money compared with the owners' own money.
 
-**Free cash flow**: spare money left after paying for what the company needs.
-
-**Reverse DCF**: asking how fast the company must grow to be worth today's price.
-
 **Crore**: one hundred lakh.
 """)
 
 
-verdict_box = st.container(border=True)
-
-overview_tab, health_tab, valuation_tab, statements_tab = st.tabs(
+overview_tab, health_tab, statements_tab = st.tabs(
     [
         "Overview",
-        "Financial Health",
-        "Valuation",
+        "Key numbers",
         "Financial Statements"
     ]
 )
@@ -610,355 +559,6 @@ with health_tab:
                 for line in details:
                     st.write(line)
 
-    st.subheader("Things worth investigating")
-
-    flags = 0
-
-    if pe is not None and pe > 40:
-        st.warning(
-            "P/E is above 40. Investors are paying a relatively "
-            "high price compared with current earnings."
-        )
-        flags += 1
-
-    if roe is not None and roe < 0.15:
-        st.warning(
-            "ROE is below 15%. The company may be generating "
-            "relatively low returns on shareholders' funds."
-        )
-        flags += 1
-
-    if de is not None and de > 100:
-        st.warning(
-            "Debt-to-equity is above 1. The reported ratio "
-            "indicates more debt than shareholders' equity."
-        )
-        flags += 1
-
-    if pe is None or roe is None or de is None:
-        st.info(
-            "Some information is missing. We could not complete every warning check."
-        )
-
-    elif flags == 0:
-        st.success("None of these three warning conditions were triggered.")
-
-    with st.expander("How do these warning checks work?"):
-        st.write("- P/E above 40 triggers a warning.")
-        st.write("- ROE below 15% triggers a warning.")
-        st.write("- Debt-to-equity above 1.00 triggers a warning.")
-
-        st.caption(
-            "These are preliminary screening thresholds, not universal rules. "
-            "A warning does not automatically mean a company is bad."
-        )
-
-
-# ---------- 11. Earnings Quality Analysis ----------
-
-with health_tab:
-    st.divider()
-    st.subheader("Earnings Quality Analysis")
-
-    st.write(
-        "Are the company's reported profits supported by actual cash, "
-        "and are customer payments keeping pace with sales?"
-    )
-
-    cash_result = earnings_quality.get("cash_conversion")
-    accruals_result = earnings_quality.get("accruals_ratio")
-    receivables_result = earnings_quality.get("receivables_vs_revenue")
-    coverage = earnings_quality.get("data_coverage", {})
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        value = (
-            f"{format_indian_number(cash_result['cumulative_ratio'])}x"
-            if cash_result else "Not available"
-        )
-
-        st.metric("Cumulative cash conversion", value)
-        st.caption("Operating cash flow ÷ Net income")
-
-    with col2:
-        value = (
-            f"{format_indian_number(accruals_result['average_ratio'] * 100)}%"
-            if accruals_result else "Not available"
-        )
-
-        st.metric("Average accruals ratio", value)
-        st.caption("(Net income − operating cash flow) ÷ average assets")
-
-    with col3:
-        years = coverage.get("receivables_vs_revenue_years", 0)
-
-        st.metric(
-            "Receivables analysis",
-            f"{format_indian_number(years, 0)} years"
-        )
-
-        st.caption("Available historical comparison")
-
-    st.divider()
-
-    # Cash conversion
-    st.markdown("### 1. Cash conversion")
-
-    st.write(
-        "This checks whether accounting profit is turning into cash "
-        "from the company's normal business activities."
-    )
-
-    if cash_result and cash_result.get("annual_data") is not None:
-        st.dataframe(
-            format_earnings_table(
-                cash_result["annual_data"],
-                ["profit", "cash"],
-                financial_currency
-            ),
-            width="stretch"
-        )
-
-        st.caption(
-            f"Historical coverage: "
-            f"{coverage.get('cash_conversion_years', 0)} years."
-        )
-
-    else:
-        st.info("Cash conversion data is unavailable.")
-
-    # Accruals ratio
-    st.markdown("### 2. Accruals ratio")
-
-    st.write(
-        "This compares reported profit with operating cash flow, "
-        "relative to the company's average assets."
-    )
-
-    if accruals_result and accruals_result.get("annual_data") is not None:
-        st.dataframe(
-            format_earnings_table(
-                accruals_result["annual_data"],
-                ["profit", "cash", "average_assets", "accruals"],
-                financial_currency
-            ),
-            width="stretch"
-        )
-
-        st.caption(
-            f"Historical coverage: "
-            f"{coverage.get('accruals_ratio_years', 0)} years."
-        )
-
-    else:
-        st.info("Accruals data is unavailable.")
-
-    # Receivables versus revenue
-    st.markdown("### 3. Receivables versus revenue")
-
-    st.write(
-        "This checks whether money customers owe the company is growing "
-        "faster than the company's sales."
-    )
-
-    if receivables_result and receivables_result.get("annual_data") is not None:
-        st.dataframe(
-            format_earnings_table(
-                receivables_result["annual_data"],
-                ["revenue", "receivables"],
-                financial_currency
-            ),
-            width="stretch"
-        )
-
-        st.caption(
-            f"Historical coverage: "
-            f"{coverage.get('receivables_vs_revenue_years', 0)} years."
-        )
-
-    else:
-        st.info("Receivables comparison data is unavailable.")
-
-    with st.expander("How should we interpret these measurements?"):
-        st.write(
-            "**Cash conversion:** Consistently strong cash generation "
-            "relative to profit can support confidence in earnings."
-        )
-
-        st.write(
-            "**Accruals ratio:** A persistently high positive ratio can "
-            "suggest that reported profit is not being matched by operating cash."
-        )
-
-        st.write(
-            "**Receivables versus revenue:** Receivables growing faster "
-            "than revenue may deserve investigation into customer collections "
-            "and payment terms."
-        )
-
-        st.warning(
-            "These are screening signals, not proof of manipulation or fraud. "
-            "Business conditions, accounting policies and reporting data "
-            "must be examined before drawing conclusions."
-        )
-
-    st.caption(
-        "Source: Yahoo Finance annual financial statements. "
-        "Each test uses its own available historical data. "
-        "Missing years are not estimated or filled in. "
-        "Monetary figures are displayed in ₹ crore."
-    )
-
-
-with health_tab:
-    try:
-        pairs = pd.DataFrame({"profit": income_statement.loc["Net Income"],
-                              "cash": cash_flow.loc["Operating Cash Flow"]}).dropna().sort_index()
-        old, new = pairs.iloc[-2], pairs.iloc[-1]
-        if new["profit"] > old["profit"] and new["cash"] < old["cash"]:
-            st.warning("Cash flag: profit went up in the latest year but cash from daily work went down.")
-        if pairs["profit"].sum() > 0 and pairs["cash"].sum() / pairs["profit"].sum() < 0.8:
-            st.warning("Cash flag: across these years, under 0.80 of cash came in per ₹1 of profit.")
-    except (KeyError, IndexError):
-        pass
-
-
-# ---------- 13. Reverse DCF ----------
-
-with valuation_tab:
-    st.markdown("**Change the assumptions**")
-
-    required = st.slider(
-        "Yearly return you want (%)",
-        10,
-        16,
-        12
-    ) / 100
-
-    terminal = st.slider(
-        "Growth after year 10 (%)",
-        3,
-        7,
-        5
-    ) / 100
-
-
-def dcf_value(cash, growth):
-    """Today's value of 10 years of cash plus everything after."""
-
-    value = 0
-
-    for year in range(1, 11):
-        cash *= 1 + growth
-        value += cash / (1 + required) ** year
-
-    return (
-        value
-        + cash * (1 + terminal)
-        / (required - terminal)
-        / (1 + required) ** 10
-    )
-
-
-expected = None
-
-with valuation_tab:
-    st.subheader("What does today's price expect?")
-
-    st.write(
-        "Reverse DCF works backwards from the company's current market value "
-        "to estimate the future cash-flow growth that the current price implies."
-    )
-
-    st.caption(
-        "DCF means Discounted Cash Flow. It estimates what "
-        "future company cash is worth in today's money."
-    )
-
-    if not market_cap or fcf is None or not fcf > 0:
-        st.warning(
-            "We cannot calculate Reverse DCF because "
-            "market value or positive free cash flow is unavailable."
-        )
-
-    elif dcf_value(fcf, -0.30) > market_cap:
-        st.warning(
-            "The implied growth is below -30% a year, "
-            "outside this model's range."
-        )
-
-    elif dcf_value(fcf, 0.50) < market_cap:
-        st.warning(
-            "The implied growth is above 50% a year, "
-            "outside this model's range."
-        )
-
-    else:
-        low, high = -0.30, 0.50
-
-        for _ in range(100):
-            middle = (low + high) / 2
-
-            if dcf_value(fcf, middle) > market_cap:
-                high = middle
-            else:
-                low = middle
-
-        expected = (low + high) / 2
-
-        st.metric(
-            "Annual cash-flow growth implied by this model",
-            f"{format_indian_number(expected * 100)}%"
-        )
-
-        st.caption(
-            "The estimated yearly growth rate needed for the "
-            "modelled cash flows to match today's market value."
-        )
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.metric(
-                "Market capitalisation",
-                format_money(market_cap)
-            )
-
-            st.caption(
-                "The total market value of all the company's outstanding shares."
-            )
-
-        with col2:
-            st.metric(
-                "Free cash flow",
-                format_money(fcf)
-            )
-
-            st.caption(
-                "Cash remaining after operating expenses and capital spending."
-            )
-
-        with st.expander("Understand the Reverse DCF model"):
-            st.write("**Why do we use Reverse DCF?**")
-
-            st.write(
-                "Instead of guessing what a company is worth, we start with its current "
-                "market value and ask: what future cash-flow growth would justify this price?"
-            )
-
-            st.write("**Assumptions in our current model:**")
-            st.write("- Forecast period: 10 years.")
-            st.write(f"- Required return: {required:.0%} per year.")
-            st.write(f"- Long-term growth: {terminal:.0%} per year.")
-            st.write("- Starting figure: current free cash flow.")
-            st.write("- Growth is assumed to be constant every year.")
-
-            st.warning(
-                "This is a simplified model, not a guaranteed forecast. Its output depends "
-                "heavily on the assumptions and the reliability of the starting cash-flow figure."
-            )
-
 
 # ---------- 14. Financial statements ----------
 
@@ -1025,215 +625,6 @@ with statements_tab:
         )
 
 
-# ---------- 15. Expectation vs reality ----------
-
-def past_growth(table, row):
-    """Yearly growth between the oldest and newest annual report."""
-
-    try:
-        values = table.loc[row].dropna().sort_index()
-
-        first = values.iloc[0]
-        last = values.iloc[-1]
-
-        years = (
-            values.index[-1] - values.index[0]
-        ).days / 365.25
-
-        if years < 1.5 or first <= 0 or last <= 0:
-            return None
-
-        rate = (last / first) ** (1 / years) - 1
-
-        return rate, (
-            f"{values.index[0]:%b %Y} to "
-            f"{values.index[-1]:%b %Y}"
-        )
-
-    except Exception:
-        return None
-
-
-with valuation_tab:
-    st.subheader("Expectation vs reality")
-
-    st.write(
-        "What the price expects, next to what the company actually did."
-    )
-
-    rows = []
-
-    if expected is not None:
-        rows.append({
-            "What": "Price expects: spare cash growth, next 10 years",
-            "Per year": f"{format_indian_number(expected * 100, 1)}%",
-            "Source": "Our reverse DCF (Yahoo Finance data)"
-        })
-
-    for label, table, row, report in [
-        (
-            "Actual: spare cash growth",
-            cash_flow,
-            "Free Cash Flow",
-            "cash flow statement"
-        ),
-        (
-            "Actual: sales growth",
-            income_statement,
-            "Total Revenue",
-            "income statement"
-        ),
-        (
-            "Actual: profit growth",
-            income_statement,
-            "Net Income",
-            "income statement"
-        )
-    ]:
-        result = past_growth(table, row)
-
-        rows.append({
-            "What": (
-                label
-                if result is None
-                else f"{label}, {result[1]}"
-            ),
-            "Per year": (
-                "Not available"
-                if result is None
-                else f"{format_indian_number(result[0] * 100, 1)}%"
-            ),
-            "Source": f"Yahoo Finance annual {report}, row '{row}'"
-        })
-
-    st.dataframe(
-        rows,
-        hide_index=True,
-        width="stretch"
-    )
-
-    st.caption(
-        "Actual growth is calculated from the company's reported figures. "
-        "Monetary figures are presented in ₹ crore elsewhere on this page. "
-        "The past covers only a few years, while the price looks 10 years ahead. "
-        "Past growth does not promise future growth."
-    )
-
-
-# ---------- 16. Valuation range ----------
-
-with valuation_tab:
-    st.subheader("Valuation range")
-
-    st.write(
-        "Nobody knows the one true price. So here are three, "
-        "based on slower, similar and faster growth."
-    )
-
-    history = past_growth(cash_flow, "Free Cash Flow")
-
-    if history is None or fcf is None or not fcf > 0 or not market_cap:
-        st.info("Not enough real data to build a range for this company.")
-
-    else:
-        base = min(max(history[0], 0.0), 0.15)
-
-        scenarios = [
-            ("Slower growth", base - 0.03),
-            ("Similar to the past", base),
-            ("Faster growth", base + 0.03)
-        ]
-
-        for card, (name, growth) in zip(
-            st.columns(3),
-            scenarios
-        ):
-            with card.container(border=True):
-                estimated_price = (
-                    latest_price
-                    * dcf_value(fcf, growth)
-                    / market_cap
-                )
-
-                st.metric(
-                    name,
-                    format_rupees(estimated_price, 0)
-                )
-
-                st.caption(
-                    f"Spare cash grows "
-                    f"{format_indian_number(growth * 100, 1)}% "
-                    "a year for 10 years."
-                )
-
-        st.markdown(
-            f"**Today's share price: {format_rupees(latest_price, 0)}**"
-        )
-
-        st.caption(
-            f"Source: Yahoo Finance. Past spare cash growth was "
-            f"{format_indian_number(history[0] * 100, 1)}% a year "
-            f"({history[1]}); we keep the starting figure between 0% and 15%. "
-            f"Our assumptions: {required:.0%} required return and "
-            f"{terminal:.0%} growth after year 10. "
-            "Changing them changes the values a lot. "
-            "This is not a price target or advice."
-        )
-
-
-# ---------- 17. Verdict ----------
-
-with verdict_box:
-    st.subheader("The verdict so far")
-
-    actual = past_growth(cash_flow, "Free Cash Flow")
-
-    left, right = st.columns(2)
-
-    left.metric(
-        "Spare cash growth the price expects",
-        (
-            "Not available"
-            if expected is None
-            else f"{format_indian_number(expected * 100, 1)}% a year"
-        )
-    )
-
-    right.metric(
-        "Spare cash growth actually delivered",
-        (
-            "Not available"
-            if actual is None
-            else f"{format_indian_number(actual[0] * 100, 1)}% a year"
-        )
-    )
-
-    if expected is not None and actual is not None:
-        if expected > actual[0]:
-            st.warning(
-                "The price expects faster growth than the recent past."
-            )
-        else:
-            st.success(
-                "The price expects no more than the recent past delivered."
-            )
-
-    st.caption(
-        "A screen based on past reports and your assumptions, not advice."
-    )
-
-
-# ---------- 18. Footer ----------
-
-st.divider()
-
-st.caption(
-    "Aurum Ledger is an educational financial research project. Data is retrieved from "
-    "Yahoo Finance and may be delayed, incomplete or inaccurate. All calculations and "
-    "source figures should be independently checked."
-)
-
-
 # ==========================================================
 # 16. DIVIDENDS
 # ==========================================================
@@ -1285,3 +676,14 @@ with overview_tab:
 
         st.caption("Source: Yahoo Finance dividend history and annual cash flow statement. "
                    "Payments may include one-time special dividends. Past dividends are not guaranteed.")
+
+
+# ---------- 18. Footer ----------
+
+st.divider()
+
+st.caption(
+    "Aurum Ledger is an educational financial research project. Data is retrieved from "
+    "Yahoo Finance and may be delayed, incomplete or inaccurate. All calculations and "
+    "source figures should be independently checked."
+)
