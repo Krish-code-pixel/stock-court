@@ -22,7 +22,7 @@ jobs:
           python -c "import pandas as pd, shutil; a=set(pd.read_csv('/tmp/old.csv')['index']); b=set(pd.read_csv('data/constituents.csv')['index']); a-b and (print('Keeping old list, missing:', a-b), shutil.copy('/tmp/old.csv','data/constituents.csv'))"
       - name: Returns
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 2 * * 6'
-        run: python build_returns.py
+        run: python build_returns.py && python build_world.py
       - name: Save changes
         run: |
           git config user.name "github-actions[bot]"

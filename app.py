@@ -13,18 +13,9 @@ from knowledge.earnings_quality import earnings_quality_report
 # ---------- 1. Page setup ----------
 
 st.set_page_config(page_title="Aurum Ledger", layout="wide")
+from knowledge.layout import nav
+nav()
 
-st.sidebar.page_link("pages/0_Start_Here.py", label="Start Here")
-st.sidebar.page_link("app.py", label="The Dossier")
-st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
-st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")
-st.sidebar.page_link("pages/3_Thesis_Killer.py", label="The Cross-Examination")
-st.sidebar.page_link("pages/4_Sealed_Verdict.py", label="The Sealed Verdict")
-st.sidebar.page_link("pages/5_IPO_Report_Card.py", label="The Debut")
-st.sidebar.page_link("pages/7_Forensic_Lab.py", label="The Forensic Lab")
-st.sidebar.page_link("pages/8_Market_Map.py", label="The Atlas")
-st.sidebar.page_link("pages/9_Multibaggers.py", label="The Multipliers")
-st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 
 st.html("""
 <style>
@@ -820,79 +811,17 @@ with health_tab:
     )
 
 
-# ---------- 12. Cash truth test ----------
-
 with health_tab:
-    st.divider()
-    st.subheader("Cash truth test")
-
-    st.write(
-        "Profit is what the books say was earned. Operating cash flow "
-        "is the money that actually came in from daily work."
-    )
-
     try:
-        pairs = pd.DataFrame({
-            "profit": income_statement.loc["Net Income"],
-            "cash": cash_flow.loc["Operating Cash Flow"]
-        }).dropna().sort_index()
-
-    except Exception:
-        pairs = pd.DataFrame()
-
-    if len(pairs) < 2:
-        st.info("Not enough data to run this test.")
-
-    else:
-        st.dataframe(
-            [
-                {
-                    "Year ending": f"{date:%b %Y}",
-                    "Profit": format_money(row["profit"], financial_currency),
-                    "Operating cash flow": format_money(
-                        row["cash"],
-                        financial_currency
-                    ),
-                    "Cash per ₹1 of profit": (
-                        f"{format_indian_number(row['cash'] / row['profit'])}x"
-                        if row["profit"] > 0
-                        else "Loss year"
-                    )
-                }
-                for date, row in pairs.iterrows()
-            ],
-            hide_index=True,
-            width="stretch"
-        )
-
+        pairs = pd.DataFrame({"profit": income_statement.loc["Net Income"],
+                              "cash": cash_flow.loc["Operating Cash Flow"]}).dropna().sort_index()
         old, new = pairs.iloc[-2], pairs.iloc[-1]
-
-        total_profit = pairs["profit"].sum()
-        flagged = False
-
         if new["profit"] > old["profit"] and new["cash"] < old["cash"]:
-            st.warning(
-                "Flag: in the latest year, profit went up "
-                "but cash from daily work went down."
-            )
-            flagged = True
-
-        if total_profit > 0 and pairs["cash"].sum() / total_profit < 0.8:
-            st.warning(
-                "Flag: across these years, less than 0.80x of cash "
-                "came in for every ₹1 of profit."
-            )
-            flagged = True
-
-        if not flagged:
-            st.success("Neither cash warning was triggered.")
-
-        st.caption(
-            "Source: Yahoo Finance annual income statement (row 'Net Income') "
-            "and cash flow statement (row 'Operating Cash Flow'). "
-            "The 0.80x limit is our own screening rule. "
-            "A flag means look closer, not that something is wrong."
-        )
+            st.warning("Cash flag: profit went up in the latest year but cash from daily work went down.")
+        if pairs["profit"].sum() > 0 and pairs["cash"].sum() / pairs["profit"].sum() < 0.8:
+            st.warning("Cash flag: across these years, under 0.80 of cash came in per ₹1 of profit.")
+    except (KeyError, IndexError):
+        pass
 
 
 # ---------- 13. Reverse DCF ----------
@@ -1288,21 +1217,6 @@ with verdict_box:
             st.success(
                 "The price expects no more than the recent past delivered."
             )
-
-    warnings = [
-        text
-        for hit, text in [
-            (pe is not None and pe > 40, "P/E above 40"),
-            (roe is not None and roe < 0.15, "ROE below 15%"),
-            (de is not None and de > 100, "debt above owners' money")
-        ]
-        if hit
-    ]
-
-    st.write(
-        "Warnings: "
-        + (", ".join(warnings) if warnings else "none from the checks we could run.")
-    )
 
     st.caption(
         "A screen based on past reports and your assumptions, not advice."

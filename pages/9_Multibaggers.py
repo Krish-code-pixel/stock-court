@@ -4,18 +4,14 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="The Multipliers", layout="wide")
+from knowledge.layout import nav
+nav()
 
-PAGES = [("app.py", "The Dossier"), ("pages/1_The_Jury.py", "The Council"),
-         ("pages/2_Promise_Tracker.py", "The Record"), ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
-         ("pages/4_Sealed_Verdict.py", "The Sealed Verdict"), ("pages/5_IPO_Report_Card.py", "The Debut"),
-         ("pages/6_Case_File.py", "The Case File"), ("pages/7_Forensic_Lab.py", "The Forensic Lab"),
-         ("pages/8_Market_Map.py", "The Atlas"), ("pages/9_Multibaggers.py", "The Multipliers")]
-for path, label in PAGES:
-    if os.path.exists(path):
-        st.sidebar.page_link(path, label=label)
 
 
 st.title("The Multipliers")
+from knowledge.layout import brief
+brief('What did the big winners look like?', 'A large past rise invites a chase. Study the business before the price.', 'Take one name to The Dossier and check whether profit rose too.')
 st.caption("Shares whose price at least doubled. A record of the past, not a list to buy.")
 st.write("A multibagger is a share that became many times its old price. "
          "2x means the price doubled, a 100% return.")

@@ -7,20 +7,16 @@ import streamlit as st
 import yfinance as yf
 
 st.set_page_config(page_title="The Atlas", layout="wide")
+from knowledge.layout import nav
+nav()
 
 import os
 
-PAGES = [("app.py", "The Dossier"), ("pages/1_The_Jury.py", "The Council"),
-         ("pages/2_Promise_Tracker.py", "The Record"), ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
-         ("pages/4_Sealed_Verdict.py", "The Sealed Verdict"), ("pages/5_IPO_Report_Card.py", "The Debut"),
-         ("pages/6_Case_File.py", "The Case File"), ("pages/7_Forensic_Lab.py", "The Forensic Lab"),
-         ("pages/8_Market_Map.py", "The Atlas"), ("pages/9_Multibaggers.py", "The Multipliers")]
-for path, label in PAGES:
-    if os.path.exists(path):
-        st.sidebar.page_link(path, label=label)
 
 
 st.title("The Atlas")
+from knowledge.layout import brief
+brief('What is really inside a market number?', 'An index fund may hold companies you already own.', 'Open an Indian index and see which companies carry the most weight.')
 st.caption("The world's famous market scoreboards, in simple words.")
 st.write("An index is a basket of chosen shares. One number shows how the basket is doing, "
          "like a class average. If it goes up, the basket rose overall, not every share in it.")

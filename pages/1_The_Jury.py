@@ -5,18 +5,9 @@ from knowledge.companies import is_financial, names, pick
 import yfinance as yf
 
 st.set_page_config(page_title="The Council", layout="wide")
+from knowledge.layout import nav
+nav()
 
-st.sidebar.page_link("pages/0_Start_Here.py", label="Start Here")
-st.sidebar.page_link("app.py", label="The Dossier")
-st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
-st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")
-st.sidebar.page_link("pages/3_Thesis_Killer.py", label="The Cross-Examination")
-st.sidebar.page_link("pages/4_Sealed_Verdict.py", label="The Sealed Verdict")
-st.sidebar.page_link("pages/5_IPO_Report_Card.py", label="The Debut")
-st.sidebar.page_link("pages/7_Forensic_Lab.py", label="The Forensic Lab")
-st.sidebar.page_link("pages/8_Market_Map.py", label="The Atlas")
-st.sidebar.page_link("pages/9_Multibaggers.py", label="The Multipliers")
-st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 st.title("The Council")
 st.caption("Great investing minds, one set of facts. No advice.")
 
@@ -176,22 +167,6 @@ for tab, (investor, rules) in zip(tabs, RULES.items()):
         table = [{"Company": s, **{m: show(f[m], sg, l) for m, sg, l, _ in rules}}
                  for s, f in data.items()]
         st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
-
-st.subheader("Compare with peers")
-chosen = st.selectbox("Company to compare", list(data))
-for column, (metric, low_first, label) in zip(st.columns(3), [
-        ("P/E", True, "P/E (1 = lowest)"),
-        ("ROE %", False, "ROE (1 = highest)"),
-        ("Profit growth %", False, "Profit growth (1 = fastest)")]):
-    values = pd.Series({s: f[metric] for s, f in data.items()}, dtype=float)
-    if metric == "P/E":
-        values = values[values > 0]
-    values = values.dropna()
-    if chosen in values:
-        rank = int(values.rank(ascending=low_first, method="min")[chosen])
-        column.metric(label, f"{rank} of {len(values)}", f"{values[chosen]:.1f}", delta_color="off")
-    else:
-        column.metric(label, "No data")
 
 st.subheader("Where they disagree")
 st.caption("Same company, same numbers, different answers. Only investors with all their data are compared.")

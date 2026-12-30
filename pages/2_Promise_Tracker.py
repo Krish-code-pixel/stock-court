@@ -2,18 +2,9 @@ import streamlit as st
 from knowledge.layout import brief, tally
 
 st.set_page_config(page_title="The Record", layout="wide")
+from knowledge.layout import nav
+nav()
 
-st.sidebar.page_link("pages/0_Start_Here.py", label="Start Here")
-st.sidebar.page_link("app.py", label="The Dossier")
-st.sidebar.page_link("pages/1_The_Jury.py", label="The Council")
-st.sidebar.page_link("pages/2_Promise_Tracker.py", label="The Record")
-st.sidebar.page_link("pages/3_Thesis_Killer.py", label="The Cross-Examination")
-st.sidebar.page_link("pages/4_Sealed_Verdict.py", label="The Sealed Verdict")
-st.sidebar.page_link("pages/5_IPO_Report_Card.py", label="The Debut")
-st.sidebar.page_link("pages/7_Forensic_Lab.py", label="The Forensic Lab")
-st.sidebar.page_link("pages/8_Market_Map.py", label="The Atlas")
-st.sidebar.page_link("pages/9_Multibaggers.py", label="The Multipliers")
-st.sidebar.page_link("pages/6_Case_File.py", label="The Case File")
 
 st.title("The Record")
 st.caption("What management said, next to what happened.")
