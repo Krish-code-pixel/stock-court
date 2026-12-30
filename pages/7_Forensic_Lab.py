@@ -13,6 +13,7 @@ for path, label in [
     ("pages/2_Promise_Tracker.py", "The Record"), ("pages/3_Thesis_Killer.py", "The Cross-Examination"),
     ("pages/4_Sealed_Verdict.py", "The Sealed Verdict"), ("pages/5_IPO_Report_Card.py", "The Debut"),
     ("pages/6_Case_File.py", "The Case File"), ("pages/7_Forensic_Lab.py", "The Forensic Lab"),
+    ("pages/8_Market_Map.py", "The Atlas"), ("pages/9_Multibaggers.py", "The Multipliers"),
 ]:
     if __import__("os").path.exists(path): st.sidebar.page_link(path, label=label)
 
