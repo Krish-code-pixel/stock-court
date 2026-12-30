@@ -16,20 +16,8 @@ from knowledge.layout import nav
 nav()
 
 
-st.html("""
-<style>
-[data-testid="stMainBlockContainer"] {
-    max-width: 1100px;
-    padding: 4rem 3rem 3rem;
-}
-h1 { letter-spacing: 0.02em; }
-h2, h3 { padding-top: 0.5rem; }
-hr { margin: 1.25rem 0; }
-[data-baseweb="tab-list"] { gap: 2.5rem; }
-</style>
-""")
 
-st.title("Aurum Ledger")
+st.title('The Dossier · Company facts')
 st.caption("Where every price must prove itself.")
 
 brief('What is this company?',

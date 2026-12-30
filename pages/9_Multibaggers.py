@@ -9,7 +9,7 @@ nav()
 
 
 
-st.title("The Multipliers")
+st.title('The Multipliers · Past big winners')
 from knowledge.layout import brief
 brief('What did the big winners look like?', 'A large past rise invites a chase. Study the business before the price.', 'Take one name to The Dossier and check whether profit rose too.')
 st.caption("Shares whose price at least doubled. A record of the past, not a list to buy.")

@@ -14,7 +14,7 @@ import os
 
 
 
-st.title("The Atlas")
+st.title('The Atlas · Inside an index')
 from knowledge.layout import brief
 brief('What is really inside a market number?', 'An index fund may hold companies you already own.', 'Open an Indian index and see which companies carry the most weight.')
 st.caption("The world's famous market scoreboards, in simple words.")

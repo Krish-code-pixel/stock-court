@@ -9,7 +9,7 @@ from knowledge.layout import nav
 nav()
 
 
-st.title("The Debut")
+st.title('The Debut · IPO guide')
 st.caption("A new company meets the market. Facts only, no apply or avoid call.")
 brief("What are you really being offered?",
       "A newly listed company has no share-price history, so the booklet is your main evidence.",

@@ -8,7 +8,7 @@ from knowledge.layout import nav
 nav()
 import os
 
-st.title("The World Screen")
+st.title('The World Screen · Shares to study')
 from knowledge.layout import brief
 brief('Which solid businesses has the price ignored?', 'A quiet share can be an opportunity or a warning.', 'Find out why it is quiet before believing it is cheap.')
 st.caption("Members of major indices in India, the US, the UK, Germany and Hong Kong.")

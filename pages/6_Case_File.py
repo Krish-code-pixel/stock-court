@@ -188,7 +188,7 @@ def case_page(title, verdict_text, flags, must, missing, rows):
 <p>Made {date.today():%d %b %Y}. Our own screening rules, not investment advice. Check figures against company filings.</p>"""
 
 
-st.title("The Case File")
+st.title('The Case File · One-page summary')
 st.caption("One company, one page, every number labelled.")
 
 brief('What would have to be true about this company?',

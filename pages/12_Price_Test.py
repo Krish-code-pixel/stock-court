@@ -29,7 +29,7 @@ hr { margin: 1.25rem 0; }
 </style>
 """)
 
-st.title("The Price Test")
+st.title('The Price Test · Is it costly?')
 st.caption("What must come true for today's price?")
 
 brief('What does the price ask you to believe?',

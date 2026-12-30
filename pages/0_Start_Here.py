@@ -3,106 +3,97 @@ import os
 import streamlit as st
 
 st.set_page_config(page_title="Start Here", layout="wide")
-
 from knowledge.layout import nav
 nav()
 
-st.html("""<style>
-.hero{border-top:2px solid #A8853A;border-bottom:2px solid #A8853A;padding:2.5rem 0;text-align:center}
-.hero h1{font-size:3.2rem;margin:0}.hero p{font-size:1.25rem;max-width:44rem;margin:1rem auto 0}
-.gold{color:#8A6A12;letter-spacing:.2em;font-size:.8rem}
-</style>""")
-st.html("""<div class="hero"><div class="gold">AURUM LEDGER</div><h1>Before you pay, make the price prove it.</h1>
-<p>A share can look wonderful and still be a poor purchase. We put the price, the profits, the cash and the
-promises on the witness stand, and show you the working.</p></div>""")
+st.title("Your money deserves a second look")
+st.subheader("A share can be famous, rising and recommended, and still be a costly mistake.")
+st.write("Aurum Ledger helps you ask the hard questions before you pay, in simple words, with the working shown.")
 
-st.header("Four traps a price chart will not show you")
-for column, (title, story) in zip(st.columns(2) * 2, [
-    ("A great company at a painful price", "Profit can keep growing while the share goes nowhere, because buyers had already paid for years of growth."),
-    ("Profit without money", "A company reports ₹100 crore of profit but collects ₹30 crore of cash. The rest may be stuck with customers."),
-    ("A confident promise", "Management speaks of strong growth. Months later, few people go back to compare."),
-    ("Your own excitement", "Once you like a share, good news feels important and bad news feels temporary."),
-]):
-    with column.container(border=True):
+st.header("Your path, in order")
+st.markdown("""
+1. **Check what you heard** with Tip Check.
+2. **Know the business** with The Dossier, The Chambers and The Forensic Lab.
+3. **Question the price** with The Price Test, The Council and The Record.
+4. **Decide with discipline** with The Case File and Thesis Guard.
+
+No tip? Start at step 2. Looking at an IPO? Open The Debut. New to shares? Practise in The Classroom.
+
+**At the end you should have:** your reason, the biggest risk, the unanswered question and a date to check again.
+""")
+st.caption("People and stories used to explain ideas in this app are made up.")
+
+mistake, story, rooms, how, words = st.tabs(["The big mistake", "One full story", "What each section does", "How to use it", "Simple words"])
+
+with mistake:
+    st.header("Losing is easier than winning back")
+    a, b, c = st.columns(3)
+    a.metric("You put in", "₹1,00,000")
+    b.metric("It falls by half", "₹50,000")
+    c.metric("Rise needed to get back", "100%")
+    st.write("A 50% fall needs a 100% rise. So it pays to ask what can go wrong first.")
+    for title, text in [
+        ("The price trap", "A good business bought too dearly can give you a poor result."),
+        ("The paper profit trap", "Profit is written in the books. Cash is what actually arrived."),
+        ("The tip trap", "A confident message is not proof."),
+        ("The memory trap", "After buying, we notice good news and forgive bad news."),
+    ]:
+        with st.container(border=True):
+            st.subheader(title)
+            st.write(text)
+
+with story:
+    st.header("Neha and the Mango Juice Company")
+    for step, text in [
+        ("1. The excitement", "The share went from ₹100 to ₹200. A friend says it will double again. Neha is ready to buy."),
+        ("2. The price", "She pays ₹50 for every ₹1 of yearly profit. The company must do very well to deserve that."),
+        ("3. The cash", "Profit is ₹10 crore, but only ₹3 crore of cash came in. Shops have not yet paid."),
+        ("4. The reason", "Neha wrote: sales are growing fast. They grew 4%. Her reason does not hold."),
+        ("5. The decision", "She now has two clear questions: when will shops pay, and what will lift sales? She waits for answers."),
+    ]:
+        st.subheader(step)
+        st.write(text)
+    st.success("We cannot know where the price will go. Neha now knows what she is betting on.")
+
+STEPS = [('Step 1 · Check what you heard', [('pages/14_Tip_Check.py', 'Tip Check', 'Is it true?', 'Which claims in a tip the figures support.', 'Drop the hype and learn the business.')]), ('Step 2 · Know the business', [('app.py', 'The Dossier', 'Company facts', 'What it earns, owns and owes.', 'Note anything that surprises you.'), ('pages/10_Chambers.py', 'The Chambers', 'Profit changes and watch list', 'Why profit moved, plus your holdings and watch list.', 'Ask whether the change can repeat.'), ('pages/7_Forensic_Lab.py', 'The Forensic Lab', 'Health and risk', 'Deeper tests and how far the price has fallen before.', 'Write down every warning.')]), ('Step 3 · Question the price', [('pages/12_Price_Test.py', 'The Price Test', 'Is it costly?', "The growth today's price assumes.", 'Decide whether that growth is believable.'), ('pages/1_The_Jury.py', 'The Council', 'Other investing views', 'Which style of rule rejects the company.', 'Answer the strongest objection.'), ('pages/2_Promise_Tracker.py', 'The Record', 'Promises and results', 'What management said and what happened.', 'Judge how much to trust forecasts.')]), ('Step 4 · Decide with discipline', [('pages/6_Case_File.py', 'The Case File', 'One-page summary', 'Red flags, unknowns and comparison.', 'List what you still cannot answer.'), ('pages/13_Thesis_Guard.py', 'Thesis Guard', 'Test and lock my reason', 'A challenge to your reason and a dated record.', 'Return after new results and check it.')]), ('Buying a new share', [('pages/5_IPO_Report_Card.py', 'The Debut', 'IPO guide', 'Who gets the money and what can go wrong.', 'Read the official booklet.')]), ('Learn and discover', [('pages/15_Classroom.py', 'The Classroom', 'Practise judging', 'Your guesses checked against evidence.', 'Revisit what you got wrong.'), ('pages/8_Market_Map.py', 'The Atlas', 'Inside an index', 'The companies behind a market number.', 'Check what you already own.'), ('pages/9_Multibaggers.py', 'The Multipliers', 'Past big winners', 'Shares that multiplied and over what time.', 'Check whether the business grew too.'), ('pages/11_World_Screen.py', 'The World Screen', 'Shares to study', 'Healthy figures with a quiet price.', 'Take one name back to Step 2.')])]
+with rooms:
+    st.header("Every section and its one job")
+    for title, pages in STEPS:
         st.subheader(title)
-        st.write(story)
+        for path, name, what, get, then in pages:
+            if os.path.exists(path):
+                with st.container(border=True):
+                    st.markdown(f"**{name} · {what}**")
+                    st.write(f"You get: {get}")
+                    st.write(f"Then: {then}")
+                    st.page_link(path, label=f"Open {name}")
 
-st.header("One case, start to finish")
-st.caption("Sweet Leaf Ltd is an invented company. Its numbers exist only to show how to think.")
-st.write("Its shares have doubled and a friend calls it unstoppable. You are about to buy. Stop and test three things.")
-a, b, c = st.columns(3)
-a.metric("Price for ₹1 of yearly profit", "₹60")
-b.metric("Cash received per ₹1 of profit", "₹0.30")
-c.metric("Sales growth a year", "7%")
-st.markdown("""
-**The price.** ₹60 for ₹1 of profit asks a lot from the future.
+with how:
+    st.header("Ten minutes, one company")
+    for step, text, path in [
+        ("Choose", "Pick a company you like. Write why in one line.", None),
+        ("Understand", "Read The Dossier. Note anything that surprises you.", "app.py"),
+        ("Question the price", "Ask if the growth it assumes is believable.", "pages/12_Price_Test.py"),
+        ("Challenge yourself", "Test your reason and lock it.", "pages/13_Thesis_Guard.py"),
+        ("Write the unknown", "What can you still not answer? Find out before paying.", None),
+    ]:
+        with st.container(border=True):
+            st.subheader(step)
+            st.write(text)
+            if path and os.path.exists(path):
+                st.page_link(path, label="Do this now")
 
-**The cash.** Only 30 paise arrived for each rupee reported. Why?
+with words:
+    for term, meaning in [
+        ("Share", "A small slice of a company."),
+        ("Profit", "What is left after costs."),
+        ("Cash flow", "Money that actually moved in or out."),
+        ("Debt", "Money the company borrowed."),
+        ("P/E", "Rupees you pay for ₹1 of yearly profit."),
+        ("IPO", "The first sale of a company's shares to the public."),
+        ("Index", "A chosen group of shares tracked together."),
+    ]:
+        st.markdown(f"**{term}:** {meaning}")
 
-**The growth.** 7% a year may be too slow for such a price.
-
-**What you do now.** You do not need to declare it good or bad. You need answers: are customers paying late,
-and what would make sales speed up? Without them, you know the story better than the business.
-""")
-
-st.header("What each room is for")
-st.write("Start with the question that worries you. You do not need every page.")
-ROOMS = [
-    ("app.py", "The Dossier", "What is this company?",
-     "Its share price, key numbers, three financial statements and dividends.",
-     "You know what you are looking at before judging it.", "It rests on Yahoo Finance data."),
-    ("pages/12_Price_Test.py", "The Price Test", "What am I actually paying for?",
-     "It shows the growth today's price assumes, next to the growth the company delivered.",
-     "A share price alone means nothing. This gives it something to be measured against.",
-     "It depends on assumptions you can change."),
-    ("pages/1_The_Jury.py", "The Council", "Would a different kind of investor disagree with me?",
-     "A bargain hunter may reject a company that a growth investor likes. You see which rule causes the split.",
-     "You find the assumption your opinion depends on.",
-     "These are our simplified rules, not the views of real investors."),
-    ("pages/2_Promise_Tracker.py", "The Record", "Did management do what it said?",
-     "A forecast of 2% to 5% growth is placed beside the result, with links.",
-     "You judge words by outcomes.", "Only a few companies are covered, entered by hand."),
-    ("pages/3_Thesis_Killer.py", "The Cross-Examination", "What is wrong with MY reason?",
-     "You say it is growing fast. It checks sales and profit and shows where your claim fails.",
-     "It attacks your own belief before your money does.", "It tests only the reasons it offers."),
-    ("pages/4_Sealed_Verdict.py", "The Sealed Verdict", "Will I move the goalposts later?",
-     "Write today that debt must stay low. Upload the file after new results and see whether it held.",
-     "Hindsight cannot rewrite what you expected.", "You must keep the file safe."),
-    ("pages/5_IPO_Report_Card.py", "The Debut", "Where does the IPO money go?",
-     "If old owners are selling, the company may receive nothing from the sale.",
-     "You look past the excitement of a launch.", "Company examples are dated and entered by hand."),
-    ("pages/7_Forensic_Lab.py", "The Forensic Lab", "Is something hiding in the accounts or the risk?",
-     "It asks whether returns beat the cost of money, and how far the share has fallen before.",
-     "Analyst methods with the formula on show.", "A flag is a question, never proof of wrongdoing."),
-    ("pages/6_Case_File.py", "The Case File", "Can I put the case on one page?",
-     "Red flags, what must be true and what could not be checked, ready to download.",
-     "You can show your reasoning to someone who will challenge it.", "It is only as complete as the data."),
-    ("pages/10_Chambers.py", "The Chambers", "Why did profit change?",
-     "Profit rose ₹20 crore. Was it sales, lower costs, other income or tax? These have very different meanings.",
-     "You learn what moved, and can look back at what old warnings were followed by.",
-     "It explains the arithmetic, not management's reasons."),
-    ("pages/8_Market_Map.py", "The Atlas", "What is inside an index?",
-     "An index fund may hold the same large company you already own.",
-     "You see what a market number is made of.", "Weights are estimates."),
-    ("pages/9_Multibaggers.py", "The Multipliers", "Which Indian shares have multiplied?",
-     "5.0x means the price became five times as large, a 400% return.",
-     "Study what rose, then ask what the business did.", "Delisted companies are missing."),
-    ("pages/11_World_Screen.py", "The World Screen", "Which strong businesses have had quiet prices?",
-     "Sales and profit grow, debt is low, yet the share is flat. Why?",
-     "It gives you a short list to investigate.", "A quiet price does not mean a rise is coming."),
-]
-for i, (path, name, question, example, benefit, limit) in enumerate(ROOMS):
-    if os.path.exists(path):
-        with st.expander(f"{question}  |  {name}", expanded=i == 0):
-            st.markdown(f"**Example:** {example}\n\n**How it helps you:** {benefit}\n\n**Know its limit:** {limit}")
-            st.page_link(path, label=f"Enter {name}")
-
-st.header("Your first ten minutes")
-st.markdown("""
-1. Pick one company you already believe in.
-2. Write one sentence saying why.
-3. Read **The Dossier**, then let **The Cross-Examination** challenge that sentence.
-4. Write the one question you still cannot answer. Finding it is the point.
-""")
-st.page_link("app.py", label="Put your first company on trial")
-st.caption("Aurum Ledger is for learning. It does not predict prices or tell you to buy or sell. Data can be missing or wrong.")
+st.divider()
+st.caption("For learning, not buy or sell advice. Data can be missing or wrong. No tool removes the risk of loss.")

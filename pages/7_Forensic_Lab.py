@@ -33,7 +33,7 @@ def load(symbol):
     return prices, reports, info.get("sector"), info.get("beta"), float(value)
 
 
-st.title("The Forensic Lab")
+st.title('The Forensic Lab · Health and risk')
 st.caption("Analyst-grade tests, explained in plain English. The working is always shown.")
 
 brief('What do deeper tests reveal?',

@@ -6,7 +6,7 @@ from knowledge.layout import nav
 nav()
 
 
-st.title("The Record")
+st.title('The Record · Promises and results')
 st.caption("What management said, next to what happened.")
 brief("Does management do what it says?",
       "A track record helps you judge how much weight to give the next promise.",

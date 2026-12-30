@@ -69,9 +69,9 @@ def sides(values):
     return bull, bear
 
 
-st.title("The Chambers")
+st.title('The Chambers · Profit changes and watch list')
 from knowledge.layout import brief
-brief('What changed, and what do you already own?', 'A bigger profit can come from sales, lower tax or a one-off. These are not equal.', 'Challenge your reason in The Cross-Examination.')
+brief('What changed, and what do you already own?', 'A bigger profit can come from sales, lower tax or a one-off. These are not equal.', 'Challenge your reason in Thesis Guard.')
 st.caption("Look closer: why it changed, your holdings, your watch list and a look back.")
 symbol = st.selectbox("Company", list(names()), index=list(names()).index("TCS"), format_func=names().get)
 why, holdings, watch, back = st.tabs(["Why did profit change?", "My holdings", "Watch list", "Time machine"])

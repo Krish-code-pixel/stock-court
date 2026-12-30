@@ -8,7 +8,7 @@ st.set_page_config(page_title="The Council", layout="wide")
 from knowledge.layout import nav
 nav()
 
-st.title("The Council")
+st.title('The Council · Other investing views')
 st.caption("Great investing minds, one set of facts. No advice.")
 
 brief('Would different styles of investor like the same company?',
