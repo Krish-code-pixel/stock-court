@@ -1,3 +1,6 @@
+import os
+
+import pandas as pd
 import streamlit as st
 from knowledge.layout import brief
 
@@ -49,8 +52,39 @@ for name, meaning, good, careful in GUIDE:
 st.caption("General learning points, not SEBI rules and not advice. No single point decides it.")
 st.divider()
 
+st.header("IPO board")
+if os.path.exists("data/ipos.csv"):
+    ipos = pd.read_csv("data/ipos.csv", dtype=str).fillna("")
+    today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
+    start = pd.to_datetime(ipos["start"], format="mixed", dayfirst=True, errors="coerce")
+    end = pd.to_datetime(ipos["end"], format="mixed", dayfirst=True, errors="coerce")
+    ipos["status"] = "Open"
+    ipos.loc[start > today, "status"] = "Upcoming"
+    ipos.loc[end < today, "status"] = "Closed"
+    checked = ipos["updated"].max()
+    st.caption(f"Last successful update: {checked} (India time).")
+    if today - pd.to_datetime(checked) > pd.Timedelta(days=3):
+        st.warning("The automatic update has not worked for some days. This list may be incomplete.")
+    ipos = ipos.assign(order=end).sort_values("order", ascending=False)
+    for tab, status in zip(st.tabs(["Open", "Upcoming", "Closed"]), ["Open", "Upcoming", "Closed"]):
+        part = ipos[ipos["status"] == status]
+        with tab:
+            if part.empty:
+                st.write("None in our list.")
+            else:
+                st.dataframe(part[["name", "type", "price", "start", "end", "times", "times_at"]].rename(columns={
+                    "name": "Company", "type": "Series", "price": "Price", "start": "Opens", "end": "Closes",
+                    "times": "Times subscribed", "times_at": "Figure read at"}), hide_index=True, width="stretch")
+    st.caption("Source: NSE website. Subscription is the last figure we read, which may not be final. "
+               "IPOs listed only on BSE are not included.")
+else:
+    st.info("The IPO list has not been built yet.")
+
+st.divider()
+st.header("Case studies from December 2026")
+st.caption("Written by hand. These do not update.")
 st.header("Transline Technologies")
-st.write("Bidding: 28 to 30 December 2026. Price: ₹252 to ₹265 a share. An IT company "
+st.write("Bidding closed: 28 to 30 December 2026. Price: ₹252 to ₹265 a share. An IT company "
          "that works in AI-powered surveillance.")
 
 FACTS = "https://www.transiqueadvisors.com/ipo-benchmarking/transline-technologies-ipo/"
@@ -93,16 +127,16 @@ st.subheader("Subscription: how many people want it")
 st.write("1.00x means requests equal the shares on offer. 2.00x means twice as many were asked for.")
 st.dataframe(
     [
-        {"Group": "QIB (without anchor)", "Times": "0.78x", "In simple words": "Big professionals, like mutual funds, banks and insurers."},
-        {"Group": "NII / HNI (total)", "Times": "8.02x", "In simple words": "People and firms applying for more than 2 lakh rupees."},
-        {"Group": "Retail", "Times": "1.97x", "In simple words": "Everyday people applying for up to 2 lakh rupees."},
-        {"Group": "Total", "Times": "2.93x", "In simple words": "All the groups above together."},
+        {"Group": "QIB (without anchor)", "Times": "1.64x", "In simple words": "Big professionals, like mutual funds, banks and insurers."},
+        {"Group": "NII / HNI (total)", "Times": "36.42x", "In simple words": "People and firms applying for more than 2 lakh rupees."},
+        {"Group": "Retail", "Times": "7.84x", "In simple words": "Everyday people applying for up to 2 lakh rupees."},
+        {"Group": "Total", "Times": "12.19x", "In simple words": "All the groups above together."},
     ],
     hide_index=True, width="stretch",
 )
-st.caption("As of 3:22 pm on 29 December 2026, not final. "
+st.caption("As of 4:59 pm on 30 December 2026. Check the exchanges for the final figures. "
            "Anchor investors are big professionals who get shares before the IPO opens.")
-st.markdown("[Source](https://www.ipomarket.in/ipo/transline-technologies-ipo) | Check final figures on the NSE or BSE website.")
+st.markdown("[Source](https://hdfcsky.com/news/transline-technologies-ipo-subscription-status-day-3) | Check final figures on the NSE or BSE website.")
 
 st.subheader("Grey market premium (GMP)")
 st.write("GMP is the extra price people talk about in an unofficial market before the shares are listed. "
@@ -131,8 +165,8 @@ st.caption("In crore rupees. A minus means more cash went out than came in.")
 st.write("**Look closer:** cash from daily work was negative in two of these four periods.")
 st.markdown("[Source for company figures](https://insights.dsij.in/dsijarticledetail/conceptia-technologies-ipo-opens-today-swan-defence-and-krishna-defence-hold-4550-per-cent-stake-61244)")
 
-st.write("**Subscription:** 67.51x in total at 10:56 am on 29 December 2026. Not final; check NSE for the final figure.")
-st.markdown("[Source for subscription](https://www.alphave.in/ipo)")
+st.write("**Subscription:** 1,037.31x in total as of 5:04 pm on 30 December 2026. Check NSE for the final figure.")
+st.markdown("[Source for subscription](https://hdfcsky.com/news/conceptia-technologies-ipo-subscription-status-day-3)")
 
 st.divider()
 st.header("What these numbers mean")
@@ -177,5 +211,5 @@ with st.expander("Words explained"):
 """)
 
 st.divider()
-st.caption("Figures are from websites quoting the company's RHP, entered by hand on 29 December 2026 "
+st.caption("Figures are from websites quoting the company's RHP, entered by hand on 29 and 30 December 2026 "
            "and not yet checked against the RHP itself. Unofficial grey market prices are not shown. Not investment advice.")
