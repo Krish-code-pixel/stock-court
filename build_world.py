@@ -8,6 +8,10 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+OUTPUT = Path("data/world.csv")
+# Values that come from stock.info, reused when that download comes back empty
+FROM_INFO = ("name", "sector", "roe", "debt", "sales_growth", "profit_growth", "margin", "cash", "pe")
+
 # market: (Wikipedia page, ticker column names, Yahoo suffix)
 PAGES = {"US (S&P 500)": ("List_of_S%26P_500_companies", ("symbol",), ""),
          "UK (FTSE 100)": ("FTSE_100_Index", ("ticker", "epic"), ".L"),
@@ -41,8 +45,20 @@ def members():
     return found
 
 
-found, rows = members(), []
+old = {}
+if OUTPUT.exists():
+    old = {r["symbol"]: r for r in pd.read_csv(OUTPUT).to_dict("records")}
+
+found, rows, fresh_rows = members(), [], 0
+
+# If a whole market's member list failed, reuse the previous list
+fetched = {market for market, _ in found.values()}
+for code, r in old.items():
+    if r["market"] not in fetched:
+        found[code] = (r["market"], r["name"])
+
 for i, (code, (market, name)) in enumerate(found.items(), 1):
+    previous = old.get(code)
     try:
         stock = yf.Ticker(code)
         prices = stock.history(period="11y")["Close"].dropna()
@@ -60,14 +76,18 @@ for i, (code, (market, name)) in enumerate(found.items(), 1):
             before = prices[:target]
             fresh = len(before) and (target - before.index[-1]).days <= 15
             row[f"x{years}"] = prices.iloc[-1] / before.iloc[-1] if fresh else None
+        if previous and not info.get("sector"):
+            row.update({key: previous[key] for key in FROM_INFO})
         rows.append(row)
+        fresh_rows += 1
     except Exception:
-        pass
+        if previous:
+            rows.append(previous)
     if i % 50 == 0:
-        print(f"{i} of {len(found)}, {len(rows)} read", flush=True)
+        print(f"{i} of {len(found)}, {len(rows)} kept", flush=True)
     time.sleep(0.3)
 
-if len(rows) < len(found) * 0.8:
+if fresh_rows < len(found) * 0.8:
     raise SystemExit("Too many companies missing, nothing saved.")
-pd.DataFrame(rows).to_csv("data/world.csv", index=False)
-print("Done:", len(rows))
+pd.DataFrame(rows).to_csv(OUTPUT, index=False)
+print("Done:", len(rows), "rows,", len(rows) - fresh_rows, "kept from before")
