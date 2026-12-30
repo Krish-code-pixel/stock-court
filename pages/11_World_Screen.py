@@ -20,6 +20,11 @@ market = st.selectbox("Market", ["All"] + sorted(table["market"].unique()))
 if market != "All":
     table = table[table["market"] == market]
 st.caption(f"Prices up to {table['as_of'].max()}. Companies read: {len(table)}.")
+latest = table.groupby("market")["as_of"].transform("max")
+behind = (pd.to_datetime(latest) - pd.to_datetime(table["as_of"])).dt.days > 7
+if behind.any():
+    st.caption(f"Companies with prices more than a week behind the rest of their market: {behind.sum()}. "
+               "Check the date in the table.")
 gems, multi = st.tabs(["Strong business, quiet price", "Multibaggers"])
 
 with gems:
@@ -38,6 +43,7 @@ with gems:
         "P/E": good["pe"].round(1), "1-year price %": ((good["x1"] - 1) * 100).round(1),
         "Vs 200-day average %": (good["vs_200day"] * 100).round(1),
         "Below 1-year high %": (good["below_high"] * 100).round(1),
+        "Prices as of": good["as_of"],
     }), hide_index=True, width="stretch")
     st.warning("A quiet price is not proof that it will rise. The market may know something these numbers do not: "
                "slowing orders, a one-off profit or a high starting price. Treat this as a list to investigate. "
@@ -52,6 +58,7 @@ with multi:
         "Company": won["name"], "Market": won["market"],
         "Times": won[f"x{years}"].map(lambda v: f"{v:,.1f}x"),
         "Return": won[f"x{years}"].map(lambda v: f"{(v - 1) * 100:,.0f}%"),
+        "Prices as of": won["as_of"],
     }), hide_index=True, width="stretch")
     st.caption("Only today's index members, so past winners look more common than they were. Returns are in local currency.")
 st.caption("Source: Yahoo Finance and index lists. Our own screening rules. Not investment advice.")
