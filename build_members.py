@@ -11,7 +11,7 @@ NSE_FILES = {"Nifty 50": "nifty50", "Nifty Next 50": "niftynext50", "Nifty Bank"
              "Nifty IT": "niftyit", "Nifty Pharma": "niftypharma", "Nifty Auto": "niftyauto",
              "Nifty FMCG": "niftyfmcg", "Nifty Metal": "niftymetal", "Nifty Realty": "niftyrealty"}
 # (page, fewest and most rows that make sense)
-WIKI = {"Sensex": ("BSE_SENSEX", 30, 31), "Dow Jones": ("Dow_Jones_Industrial_Average", 30, 30),
+WIKI = {"Sensex": ("BSE_SENSEX", 30, 31), 
         "S&P 500": ("List_of_S%26P_500_companies", 495, 510), "FTSE 100": ("FTSE_100_Index", 99, 102),
         "DAX": ("DAX", 40, 40), "Hang Seng": ("Hang_Seng_Index", 70, 100)}
 rows = []
@@ -51,6 +51,17 @@ def main():
             add(index, found, "Wikipedia (not official)")
         except Exception as error:
             print(f"{index}: NOT FETCHED ({type(error).__name__})")
+
+    try:
+        import lxml.html
+        page = lxml.html.fromstring(fetch("https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average"))
+        found = page.xpath('//table[contains(., "Components of the Dow Jones Industrial Average")]//td//li')
+        companies = list(dict.fromkeys(li.text_content().strip() for li in found))
+        if len(companies) != 30:
+            raise ValueError(f"found {len(companies)} names")
+        add("Dow Jones", companies, "Wikipedia (not official)")
+    except Exception as error:
+        print(f"Dow Jones: NOT FETCHED ({error})")
 
     if rows:
         pd.DataFrame(rows).to_csv("data/constituents.csv", index=False)
