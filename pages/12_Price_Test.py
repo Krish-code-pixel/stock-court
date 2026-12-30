@@ -11,7 +11,7 @@ from knowledge.earnings_quality import earnings_quality_report
 
 # ---------- 1. Page setup ----------
 
-st.set_page_config(page_title="The Price Test", layout="wide")
+st.set_page_config(page_title="Is It Expensive?", layout="wide")
 from knowledge.layout import nav
 nav()
 
@@ -29,7 +29,7 @@ hr { margin: 1.25rem 0; }
 </style>
 """)
 
-st.title('The Price Test · Is it costly?')
+st.title('Is It Expensive?')
 st.caption("What must come true for today's price?")
 
 brief('What does the price ask you to believe?',

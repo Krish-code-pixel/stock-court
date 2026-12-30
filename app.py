@@ -17,12 +17,12 @@ nav()
 
 
 
-st.title('The Dossier · Company facts')
+st.title('Company Overview')
 st.caption("Where every price must prove itself.")
 
 brief('What is this company?',
       'You cannot judge a price before you know what you are buying.',
-      'See what the price asks you to believe in The Price Test.')
+      'See what the price asks you to believe in Is It Expensive?.')
 
 
 # ---------- 2. Companies ----------
@@ -398,7 +398,7 @@ if is_financial:
 
 st.divider()
 
-st.caption("THE DOSSIER  |  One company, examined in full.")
+st.caption("COMPANY OVERVIEW  |  One company, examined in full.")
 st.header(selected_company)
 
 st.caption(f"NSE ticker: {symbol}.NS")

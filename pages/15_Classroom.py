@@ -3,14 +3,14 @@ from knowledge.layout import brief, nav
 from knowledge.companies import is_financial, names, pick
 from knowledge.facts import load, latest, change, ratio
 
-st.set_page_config(page_title="The Classroom", layout="wide")
+st.set_page_config(page_title="Practice", layout="wide")
 nav()
 
-st.title('The Classroom · Practise judging')
+st.title('Practice')
 st.caption("Make your call first. Then see the evidence.")
 brief("Can you judge a company yourself?",
       "Guessing before looking shows what you assume.",
-      "For every wrong guess, open the statements in The Dossier and find out why.")
+      "For every wrong guess, open the statements in Company Overview and find out why.")
 
 symbol = pick("Company to investigate")
 if is_financial(symbol):

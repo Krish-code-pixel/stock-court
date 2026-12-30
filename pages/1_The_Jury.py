@@ -4,11 +4,11 @@ from knowledge.layout import brief, tally
 from knowledge.companies import is_financial, names, pick
 import yfinance as yf
 
-st.set_page_config(page_title="The Council", layout="wide")
+st.set_page_config(page_title="Second Opinions", layout="wide")
 from knowledge.layout import nav
 nav()
 
-st.title('The Council · Other investing views')
+st.title('Second Opinions')
 st.caption("Great investing minds, one set of facts. No advice.")
 
 brief('Would different styles of investor like the same company?',

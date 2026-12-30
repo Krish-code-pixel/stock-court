@@ -3,15 +3,15 @@ import os
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="The Multipliers", layout="wide")
+st.set_page_config(page_title="Past Big Winners", layout="wide")
 from knowledge.layout import nav
 nav()
 
 
 
-st.title('The Multipliers · Past big winners')
+st.title('Past Big Winners')
 from knowledge.layout import brief
-brief('What did the big winners look like?', 'A large past rise invites a chase. Study the business before the price.', 'Take one name to The Dossier and check whether profit rose too.')
+brief('What did the big winners look like?', 'A large past rise invites a chase. Study the business before the price.', 'Take one name to Company Overview and check whether profit rose too.')
 st.caption("Shares whose price at least doubled. A record of the past, not a list to buy.")
 st.write("A multibagger is a share that became many times its old price. "
          "2x means the price doubled, a 100% return.")

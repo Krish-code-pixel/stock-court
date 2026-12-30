@@ -1,12 +1,12 @@
 import streamlit as st
 from knowledge.layout import brief, tally
 
-st.set_page_config(page_title="The Record", layout="wide")
+st.set_page_config(page_title="Promises vs Results", layout="wide")
 from knowledge.layout import nav
 nav()
 
 
-st.title('The Record · Promises and results')
+st.title('Promises vs Results')
 st.caption("What management said, next to what happened.")
 brief("Does management do what it says?",
       "A track record helps you judge how much weight to give the next promise.",

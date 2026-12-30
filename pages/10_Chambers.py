@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 import yfinance as yf
 
-st.set_page_config(page_title="The Chambers", layout="wide")
+st.set_page_config(page_title="Profit Changes & Watchlist", layout="wide")
 from knowledge.layout import nav
 nav()
 import os
@@ -69,9 +69,9 @@ def sides(values):
     return bull, bear
 
 
-st.title('The Chambers · Profit changes and watch list')
+st.title('Profit Changes & Watchlist')
 from knowledge.layout import brief
-brief('What changed, and what do you already own?', 'A bigger profit can come from sales, lower tax or a one-off. These are not equal.', 'Challenge your reason in Thesis Guard.')
+brief('What changed, and what do you already own?', 'A bigger profit can come from sales, lower tax or a one-off. These are not equal.', 'Challenge your reason in Test My Reason.')
 st.caption("Look closer: why it changed, your holdings, your watch list and a look back.")
 symbol = st.selectbox("Company", list(names()), index=list(names()).index("TCS"), format_func=names().get)
 why, holdings, watch, back = st.tabs(["Why did profit change?", "My holdings", "Watch list", "Time machine"])

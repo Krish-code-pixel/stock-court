@@ -3,14 +3,14 @@ from knowledge.layout import brief, nav
 from knowledge.companies import is_financial, pick
 from knowledge.facts import load, latest, change, ratio
 
-st.set_page_config(page_title="Tip Check", layout="wide")
+st.set_page_config(page_title="Check a Tip", layout="wide")
 nav()
 
-st.title('Tip Check · Is it true?')
+st.title('Check a Tip')
 st.caption("Heard something? Test the claim before you act on it.")
 brief("Is what you heard true?",
       "A confident message can mix facts, opinions and guesses.",
-      "A true claim is still not a reason to buy. Test your own reason in Thesis Guard.")
+      "A true claim is still not a reason to buy. Test your own reason in Test My Reason.")
 
 symbol = pick("Which company is the tip about?")
 CLAIMS = ["Its profit is growing", "Its sales are growing", "It has almost no debt", "It pays a good dividend",

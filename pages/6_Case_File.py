@@ -7,7 +7,7 @@ from knowledge.layout import brief
 from knowledge.companies import pick
 import yfinance as yf
 
-st.set_page_config(page_title="The Case File", layout="wide")
+st.set_page_config(page_title="One-Page Report", layout="wide")
 from knowledge.layout import nav
 nav()
 
@@ -188,7 +188,7 @@ def case_page(title, verdict_text, flags, must, missing, rows):
 <p>Made {date.today():%d %b %Y}. Our own screening rules, not investment advice. Check figures against company filings.</p>"""
 
 
-st.title('The Case File · One-page summary')
+st.title('One-Page Report')
 st.caption("One company, one page, every number labelled.")
 
 brief('What would have to be true about this company?',

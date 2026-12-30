@@ -5,7 +5,7 @@ from knowledge.layout import brief, tally
 from knowledge.companies import pick
 import yfinance as yf
 
-st.set_page_config(page_title="The Forensic Lab", layout="wide")
+st.set_page_config(page_title="Health & Risk", layout="wide")
 from knowledge.layout import nav
 nav()
 np.seterr(all="ignore")
@@ -33,7 +33,7 @@ def load(symbol):
     return prices, reports, info.get("sector"), info.get("beta"), float(value)
 
 
-st.title('The Forensic Lab · Health and risk')
+st.title('Health & Risk')
 st.caption("Analyst-grade tests, explained in plain English. The working is always shown.")
 
 brief('What do deeper tests reveal?',
@@ -328,7 +328,7 @@ if not bank:
     tally(summary, checks.count(True), checks.count(False), checks.count(None))
 
 
-# ---------- Are profits real? (moved from The Dossier) ----------
+# ---------- Are profits real? (moved from Company Overview) ----------
 from knowledge.earnings_quality import earnings_quality_report
 
 # ---------- 4. Currency and number formatting ----------

@@ -3,12 +3,12 @@ import os
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="The World Screen", layout="wide")
+st.set_page_config(page_title="Find Shares to Study", layout="wide")
 from knowledge.layout import nav
 nav()
 import os
 
-st.title('The World Screen · Shares to study')
+st.title('Find Shares to Study')
 from knowledge.layout import brief
 brief('Which solid businesses has the price ignored?', 'A quiet share can be an opportunity or a warning.', 'Find out why it is quiet before believing it is cheap.')
 st.caption("Members of major indices in India, the US, the UK, Germany and Hong Kong.")
@@ -52,7 +52,7 @@ with gems:
 with multi:
     years = st.radio("Over", [1, 2, 5, 10], horizontal=True, format_func=lambda y: f"{y} years")
     level = st.radio("At least", [2, 3, 5, 10], horizontal=True, format_func=lambda x: f"{x}x")
-    st.caption("Outside India only. Indian shares are in The Multipliers.")
+    st.caption("Outside India only. Indian shares are in Past Big Winners.")
     won = table[(table["market"] != "India") & (table[f"x{years}"] >= level)].sort_values(f"x{years}", ascending=False)
     st.dataframe(pd.DataFrame({
         "Company": won["name"], "Market": won["market"],

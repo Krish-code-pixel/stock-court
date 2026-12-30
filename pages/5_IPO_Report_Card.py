@@ -4,12 +4,12 @@ import pandas as pd
 import streamlit as st
 from knowledge.layout import brief
 
-st.set_page_config(page_title="The Debut", layout="wide")
+st.set_page_config(page_title="IPO Guide", layout="wide")
 from knowledge.layout import nav
 nav()
 
 
-st.title('The Debut · IPO guide')
+st.title('IPO Guide')
 st.caption("A new company meets the market. Facts only, no apply or avoid call.")
 brief("What are you really being offered?",
       "A newly listed company has no share-price history, so the booklet is your main evidence.",

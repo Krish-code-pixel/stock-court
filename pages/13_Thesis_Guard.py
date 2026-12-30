@@ -6,10 +6,10 @@ import yfinance as yf
 from knowledge.layout import brief, tally, nav
 from knowledge.companies import is_financial, names, pick
 
-st.set_page_config(page_title="Thesis Guard", layout="wide")
+st.set_page_config(page_title="Test My Reason", layout="wide")
 nav()
 
-st.title('Thesis Guard · Test and lock my reason')
+st.title('Test My Reason')
 st.caption("Challenge your reason, lock it, and face it later.")
 brief("Is your reason still true?",
       "It is easy to buy for one reason and quietly switch to another.",

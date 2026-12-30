@@ -12,12 +12,12 @@ st.write("Aurum Ledger helps you ask the hard questions before you pay, in simpl
 
 st.header("Your path, in order")
 st.markdown("""
-1. **Check what you heard** with Tip Check.
-2. **Know the business** with The Dossier, The Chambers and The Forensic Lab.
-3. **Question the price** with The Price Test, The Council and The Record.
-4. **Decide with discipline** with The Case File and Thesis Guard.
+1. **Check what you heard** with Check a Tip.
+2. **Know the business** with Company Overview, Profit Changes & Watchlist and Health & Risk.
+3. **Question the price** with Is It Expensive?, Second Opinions and Promises vs Results.
+4. **Decide with discipline** with One-Page Report and Test My Reason.
 
-No tip? Start at step 2. Looking at an IPO? Open The Debut. New to shares? Practise in The Classroom.
+No tip? Start at step 2. Looking at an IPO? Open IPO Guide. New to shares? Practise in Practice.
 
 **At the end you should have:** your reason, the biggest risk, the unanswered question and a date to check again.
 """)
@@ -55,7 +55,7 @@ with story:
         st.write(text)
     st.success("We cannot know where the price will go. Neha now knows what she is betting on.")
 
-STEPS = [('Step 1 · Check what you heard', [('pages/14_Tip_Check.py', 'Tip Check', 'Is it true?', 'Which claims in a tip the figures support.', 'Drop the hype and learn the business.')]), ('Step 2 · Know the business', [('app.py', 'The Dossier', 'Company facts', 'What it earns, owns and owes.', 'Note anything that surprises you.'), ('pages/10_Chambers.py', 'The Chambers', 'Profit changes and watch list', 'Why profit moved, plus your holdings and watch list.', 'Ask whether the change can repeat.'), ('pages/7_Forensic_Lab.py', 'The Forensic Lab', 'Health and risk', 'Deeper tests and how far the price has fallen before.', 'Write down every warning.')]), ('Step 3 · Question the price', [('pages/12_Price_Test.py', 'The Price Test', 'Is it costly?', "The growth today's price assumes.", 'Decide whether that growth is believable.'), ('pages/1_The_Jury.py', 'The Council', 'Other investing views', 'Which style of rule rejects the company.', 'Answer the strongest objection.'), ('pages/2_Promise_Tracker.py', 'The Record', 'Promises and results', 'What management said and what happened.', 'Judge how much to trust forecasts.')]), ('Step 4 · Decide with discipline', [('pages/6_Case_File.py', 'The Case File', 'One-page summary', 'Red flags, unknowns and comparison.', 'List what you still cannot answer.'), ('pages/13_Thesis_Guard.py', 'Thesis Guard', 'Test and lock my reason', 'A challenge to your reason and a dated record.', 'Return after new results and check it.')]), ('Buying a new share', [('pages/5_IPO_Report_Card.py', 'The Debut', 'IPO guide', 'Who gets the money and what can go wrong.', 'Read the official booklet.')]), ('Learn and discover', [('pages/15_Classroom.py', 'The Classroom', 'Practise judging', 'Your guesses checked against evidence.', 'Revisit what you got wrong.'), ('pages/8_Market_Map.py', 'The Atlas', 'Inside an index', 'The companies behind a market number.', 'Check what you already own.'), ('pages/9_Multibaggers.py', 'The Multipliers', 'Past big winners', 'Shares that multiplied and over what time.', 'Check whether the business grew too.'), ('pages/11_World_Screen.py', 'The World Screen', 'Shares to study', 'Healthy figures with a quiet price.', 'Take one name back to Step 2.')])]
+STEPS = [('1. Check', [('pages/14_Tip_Check.py', 'Check a Tip', 'Is it true?', 'Which claims in a tip the figures support.', 'Drop the hype and learn the business.')]), ('2. Understand', [('app.py', 'Company Overview', 'Company facts', 'What it earns, owns and owes.', 'Note anything that surprises you.'), ('pages/10_Chambers.py', 'Profit Changes & Watchlist', 'Profit changes and watch list', 'Why profit moved, plus your holdings and watch list.', 'Ask whether the change can repeat.'), ('pages/7_Forensic_Lab.py', 'Health & Risk', 'Health and risk', 'Deeper tests and how far the price has fallen before.', 'Write down every warning.')]), ('3. Price', [('pages/12_Price_Test.py', 'Is It Expensive?', 'Is it costly?', "The growth today's price assumes.", 'Decide whether that growth is believable.'), ('pages/1_The_Jury.py', 'Second Opinions', 'Other investing views', 'Which style of rule rejects the company.', 'Answer the strongest objection.'), ('pages/2_Promise_Tracker.py', 'Promises vs Results', 'Promises and results', 'What management said and what happened.', 'Judge how much to trust forecasts.')]), ('4. Decide', [('pages/6_Case_File.py', 'One-Page Report', 'One-page summary', 'Red flags, unknowns and comparison.', 'List what you still cannot answer.'), ('pages/13_Thesis_Guard.py', 'Test My Reason', 'Test and lock my reason', 'A challenge to your reason and a dated record.', 'Return after new results and check it.')]), ('IPOs', [('pages/5_IPO_Report_Card.py', 'IPO Guide', 'IPO guide', 'Who gets the money and what can go wrong.', 'Read the official booklet.')]), ('Explore', [('pages/15_Classroom.py', 'Practice', 'Practise judging', 'Your guesses checked against evidence.', 'Revisit what you got wrong.'), ('pages/8_Market_Map.py', 'Market Indices', 'Inside an index', 'The companies behind a market number.', 'Check what you already own.'), ('pages/9_Multibaggers.py', 'Past Big Winners', 'Past big winners', 'Shares that multiplied and over what time.', 'Check whether the business grew too.'), ('pages/11_World_Screen.py', 'Find Shares to Study', 'Shares to study', 'Healthy figures with a quiet price.', 'Take one name back to Step 2.')])]
 with rooms:
     st.header("Every section and its one job")
     for title, pages in STEPS:
@@ -63,7 +63,7 @@ with rooms:
         for path, name, what, get, then in pages:
             if os.path.exists(path):
                 with st.container(border=True):
-                    st.markdown(f"**{name} · {what}**")
+                    st.markdown(f"**{name}**")
                     st.write(f"You get: {get}")
                     st.write(f"Then: {then}")
                     st.page_link(path, label=f"Open {name}")
@@ -72,7 +72,7 @@ with how:
     st.header("Ten minutes, one company")
     for step, text, path in [
         ("Choose", "Pick a company you like. Write why in one line.", None),
-        ("Understand", "Read The Dossier. Note anything that surprises you.", "app.py"),
+        ("Understand", "Read Company Overview. Note anything that surprises you.", "app.py"),
         ("Question the price", "Ask if the growth it assumes is believable.", "pages/12_Price_Test.py"),
         ("Challenge yourself", "Test your reason and lock it.", "pages/13_Thesis_Guard.py"),
         ("Write the unknown", "What can you still not answer? Find out before paying.", None),

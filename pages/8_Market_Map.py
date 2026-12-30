@@ -6,7 +6,7 @@ import requests
 import streamlit as st
 import yfinance as yf
 
-st.set_page_config(page_title="The Atlas", layout="wide")
+st.set_page_config(page_title="Market Indices", layout="wide")
 from knowledge.layout import nav
 nav()
 
@@ -14,7 +14,7 @@ import os
 
 
 
-st.title('The Atlas · Inside an index')
+st.title('Market Indices')
 from knowledge.layout import brief
 brief('What is really inside a market number?', 'An index fund may hold companies you already own.', 'Open an Indian index and see which companies carry the most weight.')
 st.caption("The world's famous market scoreboards, in simple words.")
