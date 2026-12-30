@@ -1,0 +1,31 @@
+name: Update data
+on:
+  schedule:
+    - cron: "30 1 * * *"   # member lists, daily, 7:00 am India time
+    - cron: "30 2 * * 6"   # returns, Saturdays, 8:00 am India time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt requests lxml html5lib
+      - name: Member lists
+        run: |
+          cp data/constituents.csv /tmp/old.csv
+          python build_members.py
+          python -c "import pandas as pd, shutil; a=set(pd.read_csv('/tmp/old.csv')['index']); b=set(pd.read_csv('data/constituents.csv')['index']); a-b and (print('Keeping old list, missing:', a-b), shutil.copy('/tmp/old.csv','data/constituents.csv'))"
+      - name: Returns
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 2 * * 6'
+        run: python build_returns.py
+      - name: Save changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Update market data" && git pull --rebase && git push)
